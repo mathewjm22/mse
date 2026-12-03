@@ -1215,12 +1215,13 @@
         <div class="panel-body">
           <div style="margin-bottom: 16px;">
             <div class="eyebrow-muted">Weekly Teaching Case Prompt (Optional Bridge)</div>
-            <p class="small" style="margin: 4px 0 8px;">Tailored to your student's current coaching gap. Saved responses count as a <strong>Case Exercise</strong>, never live clinical performance.</p>
+            <p class="small" style="margin: 4px 0 8px;">Tailored to your student's current coaching gap—edit freely to match today's patient. Saved responses count as a <strong>Case Exercise</strong>, never live clinical performance.</p>
             <div class="card-soft" style="margin-bottom: 8px; padding: 12px;">
-              <div id="suggestedCasePrompt" style="font-size: 0.9rem; font-weight: 500;"></div>
+              <textarea id="suggestedCasePrompt" aria-label="Weekly teaching case prompt" style="min-height: 78px; font-size: 0.9rem; background: var(--surface);"></textarea>
               <div class="btn-row" style="margin-top: 8px;">
                 <button class="btn btn-sm" id="copyCasePromptBtn" type="button">Copy prompt</button>
                 <button class="btn btn-sm btn-primary" id="assignCasePromptBtn" type="button">Track for next clinic</button>
+                <button class="btn btn-sm btn-ghost" id="resetCasePromptBtn" type="button" style="display:none;">Reset to suggested</button>
               </div>
             </div>
           </div>
@@ -1894,6 +1895,7 @@
         lastAutoDraft: '',
         conflictVisible: false
       },
+      customCasePrompt: null,
       lastSavedWrapup: null,
       confirmDeleteId: null,
       entries: getDemoEntries()
@@ -2903,7 +2905,16 @@
       }
 
       // Teaching Case & Exposure Panel
-      document.getElementById('suggestedCasePrompt').textContent = activeSkill.teachingCasePrompt;
+      const casePromptInput = document.getElementById('suggestedCasePrompt');
+      const resetCaseBtn = document.getElementById('resetCasePromptBtn');
+      const targetPrompt = state.customCasePrompt !== null ? state.customCasePrompt : activeSkill.teachingCasePrompt;
+      if (casePromptInput.value !== targetPrompt) {
+        casePromptInput.value = targetPrompt;
+      }
+      resetCaseBtn.style.display = (state.customCasePrompt !== null && state.customCasePrompt !== activeSkill.teachingCasePrompt)
+        ? 'inline-flex'
+        : 'none';
+
       document.getElementById('quickExposureChips').innerHTML = COMMON_IM_TAGS.map(t =>
         `<button type="button" class="choice-chip" style="padding:4px 10px; font-size:0.77rem;" onclick="appendExposureTag('${esc(t)}')">+ ${esc(t)}</button>`
       ).join('');
@@ -3249,12 +3260,14 @@
     // =========================================================================
     window.selectFocusSkill = function(skillId) {
       state.selectedSkillId = skillId;
+      state.customCasePrompt = null;
       resetObservationFormState();
       renderToday();
     };
 
     window.recheckSkill = function(skillId) {
       state.selectedSkillId = skillId;
+      state.customCasePrompt = null;
       state.clinicMode = 'after';
       state.isObserving = true;
       resetObservationFormState();
@@ -3506,11 +3519,12 @@
         try {
           await persistNewEntry(entry);
           const skill = CORE_SKILLS[state.selectedSkillId];
+          const activeCasePrompt = (state.customCasePrompt !== null ? state.customCasePrompt.trim() : '') || skill.teachingCasePrompt;
           state.lastSavedWrapup = {
             skillId: skill.id,
             skillName: skill.name,
             draft: draftText,
-            casePrompt: skill.teachingCasePrompt
+            casePrompt: activeCasePrompt
           };
           resetObservationFormState();
           state.clinicMode = 'before';
@@ -3524,11 +3538,24 @@
       });
 
       // Exposure & Teaching Case Buttons
+      document.getElementById('suggestedCasePrompt').addEventListener('input', (e) => {
+        state.customCasePrompt = e.target.value;
+        const defaultPrompt = CORE_SKILLS[state.selectedSkillId].teachingCasePrompt;
+        document.getElementById('resetCasePromptBtn').style.display = (e.target.value !== defaultPrompt) ? 'inline-flex' : 'none';
+      });
+      document.getElementById('resetCasePromptBtn').addEventListener('click', () => {
+        state.customCasePrompt = null;
+        renderToday();
+      });
       document.getElementById('copyCasePromptBtn').addEventListener('click', () => {
-        copyText(CORE_SKILLS[state.selectedSkillId].teachingCasePrompt, 'Teaching case prompt copied');
+        const promptText = document.getElementById('suggestedCasePrompt').value.trim();
+        if (!promptText) { showToast('Prompt is empty'); return; }
+        copyText(promptText, 'Teaching case prompt copied');
       });
       document.getElementById('assignCasePromptBtn').addEventListener('click', async () => {
         const skill = CORE_SKILLS[state.selectedSkillId];
+        const promptText = document.getElementById('suggestedCasePrompt').value.trim();
+        if (!promptText) { showToast('Type a teaching case prompt first'); return; }
         try {
           await persistNewEntry({
             id: newId('case'),
@@ -3536,7 +3563,7 @@
             studentId: state.config.studentId,
             date: state.clinicDate,
             skillId: skill.id,
-            prompt: skill.teachingCasePrompt,
+            prompt: promptText,
             resolved: false,
             createdAt: new Date().toISOString()
           });
