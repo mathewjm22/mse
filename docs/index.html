@@ -1289,6 +1289,8 @@
               <div class="btn-row" style="margin-top:8px;">
                 <button class="btn btn-sm" id="regenDraftBtn" type="button">Update draft to match answers</button>
                 <button class="btn btn-sm btn-ghost" id="keepEditBtn" type="button">Keep my edited text</button>
+              </div>
+            </div>
             <div class="label-row">
               <label class="step-label" for="feedbackDraftInput">Suggested student-facing feedback (editable)</label>
               <button type="button" class="dictate-btn" data-dictate-for="feedbackDraftInput">🎙️ Dictate</button>
@@ -1395,6 +1397,9 @@
           </div>
         </div>
         <p class="muted">Drafts third-person, verb-based eye-witness narratives directly from your dated observations. Edit any box directly before copying into OASIS.</p>
+        <div class="review-controls">
+          <div>
+            <label class="field-label" for="reviewPreset">Reporting Window</label>
             <select id="reviewPreset">
               <option value="all">Full Academic Year</option>
               <option value="midyear">Midyear Window (Start → Feb)</option>
@@ -3210,9 +3215,7 @@
         ? 'inline-flex'
         : 'none';
 
-      document.getElementById('quickExposureChips').innerHTML = COMMON_IM_TAGS.map(t =>
-        `<button type="button" class="choice-chip" style="padding:4px 10px; font-size:0.77rem;" onclick="appendExposureTag('${esc(t)}')">+ ${esc(t)}</button>`
-      ).join('');
+      renderQuickExposureChips();
 
       const todayExposures = state.entries
         .filter(e => e.type === 'exposure' && e.date === state.clinicDate)
@@ -3225,53 +3228,67 @@
       renderRecentEntries();
     }
 
-    function renderRecentEntries() {
-      const sorted = [...state.entries].sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || '').localeCompare(a.createdAt || ''));
-      document.getElementById('recentCount').textContent = sorted.length;
-      const list = document.getElementById('recentEntriesList');
+    function renderQuickExposureChips() {
+      const input = document.getElementById('exposureInput');
+      const selectedLower = new Set(
+        (input ? input.value : '')
+          .split(',')
+          .map(s => s.trim().toLowerCase())
+          .filter(Boolean)
+      );
 
-      if (!sorted.length) {
-        list.innerHTML = '<p class="small">No entries logged yet.</p>';
+      document.getElementById('quickExposureChips').innerHTML = COMMON_IM_TAGS.map(t => {
+        const isSelected = selectedLower.has(t.toLowerCase());
+        return `<button type="button" class="choice-chip ${isSelected ? 'selected' : ''}" style="padding:4px 10px; font-size:0.77rem;" onclick="appendExposureTag('${esc(t)}')">${isSelected ? '✓' : '+'} ${esc(t)}</button>`;
+      }).join('');
+    }
+
+    function renderRecentEntries() {
+      const list = [...state.entries].sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || '').localeCompare(a.createdAt || ''));
+      document.getElementById('recentCount').textContent = String(list.length);
+      const container = document.getElementById('recentEntriesList');
+
+      if (!list.length) {
+        container.innerHTML = '<p class="small">No sessions logged yet.</p>';
         return;
       }
 
-      list.innerHTML = sorted.slice(0, 20).map(e => {
+      container.innerHTML = list.slice(0, 25).map(e => {
+        const isEditing = state.editingEntryId === e.id;
+        const isConfirmingDel = state.confirmDeleteId === e.id;
         let title = '';
         let body = '';
-        let badge = '';
+        let canDiscuss = false;
+        let canEdit = false;
 
         if (e.type === 'observation') {
-          title = `${CORE_SKILLS[e.skillId]?.name || e.skillId} · ${e.modality.replace(/_/g, ' ')}`;
-          body = e.draft || '';
-          badge = e.discussed ? '<span class="badge badge-coaching">Discussed</span>' : '<span class="badge">Not yet discussed</span>';
+          const sName = CORE_SKILLS[e.skillId]?.name || e.skillId;
+          title = `${formatShortDate(e.date)} · ${sName} (${(e.modality || '').replace(/_/g, ' ')})`;
+          body = `${e.draft || ''}${e.detail ? `\nContext: ${e.detail}` : ''}`;
+          canDiscuss = true;
+          canEdit = true;
         } else if (e.type === 'other_domain') {
-          title = OTHER_DOMAIN_LABELS[e.domain] || e.domain;
+          title = `${formatShortDate(e.date)} · ${OTHER_DOMAIN_LABELS[e.domain] || e.domain} (${e.consistency || 'Yes'})`;
           body = e.note || '';
-          badge = `<span class="badge">${esc(e.consistency || 'Logged')}</span>`;
+          canDiscuss = true;
+          canEdit = true;
         } else if (e.type === 'award') {
-          title = `⭐ Professionalism Award (${e.category})`;
+          title = `${formatShortDate(e.date)} · ⭐ Award Moment (${e.category || 'Involvement'})`;
           body = e.note || '';
-          badge = '<span class="badge badge-award">Q44 Award</span>';
+          canEdit = true;
         } else if (e.type === 'cohort') {
-          title = 'Cohort Patient Follow-Up (Q31)';
+          title = `${formatShortDate(e.date)} · Cohort Touchpoint (Q31)`;
           body = e.note || '';
-          badge = '<span class="badge">Cohort</span>';
+          canEdit = true;
         } else if (e.type === 'exposure') {
-          title = 'Condition Exposure Tags';
+          title = `${formatShortDate(e.date)} · Condition Exposure`;
           body = (e.tags || []).join(', ');
-          badge = '<span class="badge">Exposure only</span>';
         } else if (e.type === 'teaching_case_assigned') {
-          title = `Teaching Case Prompt (${e.resolved ? 'Resolved' : 'Open'})`;
+          title = `${formatShortDate(e.date)} · Teaching Case (${e.resolved ? 'Resolved' : 'Open'})`;
           body = e.prompt || '';
-          badge = '<span class="badge">Case Exercise</span>';
         }
 
-        const isConfirming = state.confirmDeleteId === e.id;
-        const isEditing = state.editingEntryId === e.id;
-        const canToggleDiscussed = e.type === 'observation' || e.type === 'other_domain';
-        const canEdit = e.type === 'observation' || e.type === 'other_domain' || e.type === 'award' || e.type === 'cohort';
-
-        const editFormHtml = isEditing ? `
+        const editHtml = isEditing ? `
           <div class="edit-inline-box">
             ${e.type === 'observation' ? `
               <div class="label-row">
@@ -3280,13 +3297,13 @@
               </div>
               <textarea id="edit-draft-${e.id}" style="min-height:72px; margin-bottom:8px;">${esc(e.draft || '')}</textarea>
               <div class="label-row">
-                <label class="field-label" for="edit-detail-${e.id}">Clinical context / specific example</label>
+                <label class="field-label" for="edit-detail-${e.id}">Clinical context</label>
                 ${dictateButtonHtml(`edit-detail-${e.id}`)}
               </div>
               <textarea id="edit-detail-${e.id}" style="min-height:60px;">${esc(e.detail || '')}</textarea>
             ` : `
               <div class="label-row">
-                <label class="field-label" for="edit-note-${e.id}">Observation note</label>
+                <label class="field-label" for="edit-note-${e.id}">Note</label>
                 ${dictateButtonHtml(`edit-note-${e.id}`)}
               </div>
               <textarea id="edit-note-${e.id}" style="min-height:72px;">${esc(e.note || '')}</textarea>
@@ -3295,31 +3312,22 @@
               <button type="button" class="btn btn-sm btn-primary" onclick="saveInlineEdit('${e.id}')">Save changes</button>
               <button type="button" class="btn btn-sm btn-ghost" onclick="cancelInlineEdit()">Cancel</button>
             </div>
-          </div>` : '';
+          </div>` : `<div class="small" style="color:var(--text-secondary); white-space:pre-wrap; margin-top:4px;">${esc(body)}</div>`;
 
         return `
           <div class="recent-item">
-            <div class="card-header" style="margin-bottom:4px;">
-              <div>
-                <strong style="font-size:0.88rem;">${formatShortDate(e.date)} · ${esc(title)}</strong>
-              </div>
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;">
+              <strong style="font-size:0.87rem;">${esc(title)}</strong>
               <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-                ${badge}
-                ${e.concernFlag ? '<span class="badge badge-amber">Concern flagged</span>' : ''}
+                ${canDiscuss ? `<button type="button" class="btn btn-sm ${e.discussed ? 'btn-primary' : ''}" onclick="toggleDiscussed('${e.id}')">${e.discussed ? '✓ Discussed' : 'Mark discussed'}</button>` : ''}
+                ${canEdit && !isEditing ? `<button type="button" class="btn btn-sm" onclick="startInlineEdit('${e.id}')">Edit</button>` : ''}
+                ${isConfirmingDel ? `
+                  <button type="button" class="btn btn-sm btn-danger" onclick="confirmDelete('${e.id}')">Confirm delete</button>
+                  <button type="button" class="btn btn-sm btn-ghost" onclick="cancelDelete()">Cancel</button>
+                ` : `<button type="button" class="btn btn-sm btn-danger-ghost" onclick="requestDelete('${e.id}')">Delete</button>`}
               </div>
             </div>
-            ${!isEditing && body ? `<div class="small" style="color:var(--text-secondary); margin-bottom:6px;">${esc(body)}</div>` : ''}
-            ${!isEditing && e.detail ? `<div class="small" style="margin-bottom:8px; color:var(--text);"><strong>Context:</strong> ${esc(e.detail)}</div>` : ''}
-            ${editFormHtml}
-            ${!isEditing ? `
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                ${canToggleDiscussed ? `<button type="button" class="btn btn-sm btn-ghost" onclick="toggleDiscussed('${e.id}')">${e.discussed ? 'Unmark discussed' : 'Mark discussed'}</button>` : ''}
-                ${canEdit ? `<button type="button" class="btn btn-sm btn-ghost" onclick="startInlineEdit('${e.id}')">Edit</button>` : ''}
-                ${isConfirming
-                  ? `<button type="button" class="btn btn-sm btn-danger" onclick="confirmDelete('${e.id}')">Confirm delete</button>
-                     <button type="button" class="btn btn-sm btn-ghost" onclick="cancelDelete()">Cancel</button>`
-                  : `<button type="button" class="btn btn-sm btn-danger-ghost" onclick="requestDelete('${e.id}')">Delete</button>`}
-              </div>` : ''}
+            ${editHtml}
           </div>`;
       }).join('');
     }
@@ -3777,20 +3785,19 @@
     window.appendExposureTag = function(tag) {
       const input = document.getElementById('exposureInput');
       const existing = input.value.split(',').map(s => s.trim()).filter(Boolean);
-      if (!existing.includes(tag)) {
+      const idx = existing.findIndex(item => item.toLowerCase() === tag.toLowerCase());
+      if (idx === -1) {
         existing.push(tag);
-        input.value = existing.join(', ');
+      } else {
+        existing.splice(idx, 1);
       }
+      input.value = existing.join(', ');
+      renderQuickExposureChips();
     };
 
     window.copyFromElement = function(elId) {
       const el = document.getElementById(elId);
       if (el) copyText(el.value !== undefined ? el.value : el.textContent, 'Copied narrative to clipboard');
-    };
-
-    window.copyFromElement = function(elId) {
-      const el = document.getElementById(elId);
-      if (el) copyText(el.textContent, 'Copied narrative to clipboard');
     };
 
     window.openModal = function(id) {
@@ -3988,28 +3995,30 @@
         renderToday();
       });
       document.getElementById('copyCasePromptBtn').addEventListener('click', () => {
-        const promptText = document.getElementById('suggestedCasePrompt').value.trim();
-        if (!promptText) { showToast('Prompt is empty'); return; }
-        copyText(promptText, 'Teaching case prompt copied');
+        const text = document.getElementById('suggestedCasePrompt').value.trim();
+        if (!text) { showToast('Prompt is empty'); return; }
+        copyText(text, 'Copied teaching case prompt');
       });
       document.getElementById('assignCasePromptBtn').addEventListener('click', async () => {
-        const skill = CORE_SKILLS[state.selectedSkillId];
-        const promptText = document.getElementById('suggestedCasePrompt').value.trim();
-        if (!promptText) { showToast('Type a teaching case prompt first'); return; }
+        const prompt = document.getElementById('suggestedCasePrompt').value.trim();
+        if (!prompt) { showToast('Prompt is empty'); return; }
         try {
           await persistNewEntry({
             id: newId('case'),
             type: 'teaching_case_assigned',
             studentId: state.config.studentId,
             date: state.clinicDate,
-            skillId: skill.id,
-            prompt: promptText,
+            skillId: state.selectedSkillId,
+            prompt,
             resolved: false,
             createdAt: new Date().toISOString()
           });
         } catch (err) {
           showToast(`Save failed: ${err.message}`);
         }
+      });
+      document.getElementById('exposureInput').addEventListener('input', () => {
+        renderQuickExposureChips();
       });
       document.getElementById('saveExposureBtn').addEventListener('click', async () => {
         const input = document.getElementById('exposureInput');
@@ -4028,6 +4037,7 @@
             createdAt: new Date().toISOString()
           });
           input.value = '';
+          renderQuickExposureChips();
         } catch (err) {
           showToast(`Save failed: ${err.message}`);
         }
