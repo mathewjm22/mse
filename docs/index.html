@@ -1,0 +1,2887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IM Preceptor Dashboard · CU CSB LIC</title>
+  <style>
+    :root {
+      --bg: #f6f7f5;
+      --surface: #ffffff;
+      --surface-muted: #f1f5f3;
+      --border: #dfe5e2;
+      --border-strong: #c6d0cc;
+      --text: #1c2724;
+      --text-secondary: #4c5d58;
+      --text-muted: #6f807b;
+      --accent: #0f766e;
+      --accent-hover: #0d625b;
+      --accent-soft: #e6f4f1;
+      --accent-border: #b8dfd7;
+      --amber-bg: #fef8eb;
+      --amber-border: #edd399;
+      --amber-text: #8a5600;
+      --slate-pill: #eef2f1;
+      --danger-bg: #fdf2f2;
+      --danger-border: #f2c4c4;
+      --danger-text: #9b2c2c;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(15, 23, 20, 0.05), 0 1px 2px rgba(15, 23, 20, 0.03);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 0.9rem;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .mode-pill {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--slate-pill);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+    .mode-pill.cloud {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent-border);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-btn:hover { background: var(--surface-muted); color: var(--text); }
+    .nav-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .icon-btn:hover { background: var(--surface-muted); color: var(--text); }
+
+    /* Layout */
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+    }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .card-soft {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .card-amber {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .eyebrow {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+    .eyebrow-muted {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    h1, h2, h3 { margin: 0 0 8px 0; line-height: 1.3; }
+    h1 { font-size: 1.35rem; }
+    h2 { font-size: 1.15rem; }
+    h3 { font-size: 1rem; }
+    p { margin: 0 0 10px 0; }
+    .muted { color: var(--text-secondary); font-size: 0.9rem; }
+    .small { font-size: 0.82rem; color: var(--text-muted); }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--slate-pill);
+      color: var(--text-secondary);
+    }
+    .badge-benchmark {
+      background: #eef4fa;
+      border-color: #c7d9ec;
+      color: #244b70;
+    }
+    .badge-coaching {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+    .badge-evidence {
+      background: #f3f4f6;
+      border-color: #d5d9df;
+      color: #374151;
+    }
+    .badge-amber {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: var(--amber-text);
+    }
+    .badge-award {
+      background: #fdf6e7;
+      border-color: #e9c97b;
+      color: #7c5200;
+    }
+
+    /* Timeline */
+    .timeline-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .date-picker-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .date-input {
+      font-family: var(--font);
+      font-size: 0.88rem;
+      padding: 5px 9px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+    }
+    .timeline-track {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 14px 4px 6px;
+      padding-top: 2px;
+    }
+    .timeline-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 9px;
+      height: 2px;
+      background: var(--border-strong);
+      z-index: 1;
+    }
+    .timeline-progress {
+      position: absolute;
+      left: 0;
+      top: 9px;
+      height: 2px;
+      background: var(--accent);
+      z-index: 2;
+      transition: width 0.25s ease;
+    }
+    .timeline-node {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      background: transparent;
+    }
+    .node-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 2px solid var(--border-strong);
+      margin-bottom: 5px;
+    }
+    .node-dot.diamond {
+      border-radius: 2px;
+      transform: rotate(45deg);
+      width: 10px;
+      height: 10px;
+      margin-top: 1px;
+      margin-bottom: 6px;
+    }
+    .node-dot.passed {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .timeline-today-pin {
+      position: absolute;
+      top: 2px;
+      z-index: 4;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+    }
+    .today-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+    .today-label {
+      margin-top: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--surface);
+      padding: 0 4px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .btn {
+      font-family: var(--font);
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { background: var(--surface-muted); }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-sm {
+      font-size: 0.8rem;
+      padding: 6px 11px;
+    }
+    .btn-ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--text-secondary);
+    }
+    .btn-ghost:hover { background: var(--surface-muted); color: var(--text); }
+
+    /* Focus Card Detail Grid */
+    .focus-meta {
+      display: grid;
+      gap: 8px;
+      margin: 12px 0;
+      padding: 12px 14px;
+      background: var(--surface-muted);
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+    }
+    .focus-meta-row strong {
+      color: var(--text);
+      font-weight: 600;
+      margin-right: 4px;
+    }
+    .coaching-disclaimer {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-style: italic;
+      margin-top: 6px;
+    }
+
+    /* Branching Form */
+    .step-block {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .step-label {
+      font-weight: 600;
+      font-size: 0.93rem;
+      margin-bottom: 8px;
+      display: block;
+    }
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .choice-chip {
+      font-family: var(--font);
+      font-size: 0.85rem;
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .choice-chip:hover { border-color: var(--accent); background: var(--surface-muted); }
+    .choice-chip.selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    /* Inputs & Textareas */
+    textarea, input[type="text"], input[type="password"], input[type="url"], select {
+      width: 100%;
+      font-family: var(--font);
+      font-size: 0.9rem;
+      padding: 10px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--text);
+    }
+    textarea:focus, input:focus, select:focus {
+      outline: 2px solid var(--accent-border);
+      border-color: var(--accent);
+    }
+    textarea { min-height: 86px; resize: vertical; }
+
+    .checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .checkbox-row input { margin-top: 3px; width: auto; }
+
+    .conflict-banner {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      color: var(--amber-text);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+    }
+    .error-banner {
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      margin-top: 10px;
+    }
+    .success-toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 100;
+      background: var(--text);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+    .success-toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Collapsible Details */
+    details.panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    details.panel summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    details.panel summary::-webkit-details-marker { display: none; }
+    details.panel summary::before {
+      content: "▸";
+      margin-right: 8px;
+      color: var(--accent);
+      transition: transform 0.15s;
+    }
+    details.panel[open] summary::before { content: "▾"; }
+    .panel-body { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+
+    /* Tags */
+    .tag-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .tag-chip button {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 0;
+      font-size: 0.9rem;
+      line-height: 1;
+    }
+
+    /* Year Path */
+    .track-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    @media (max-width: 640px) {
+      .track-grid { grid-template-columns: 1fr; }
+    }
+    .track-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 0.86rem;
+    }
+    .progression-strip {
+      background: var(--surface-muted);
+      border-left: 3px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.87rem;
+      margin: 10px 0;
+    }
+
+    /* Quarter Review */
+    .review-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .supervision-strip {
+      background: #f4f7f9;
+      border: 1px solid #d7e2ea;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      margin: 10px 0 12px;
+      color: #243b4a;
+    }
+    .narrative-box {
+      background: #fcfdfc;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      white-space: pre-wrap;
+      line-height: 1.55;
+    }
+    .citation-list {
+      margin-top: 8px;
+      padding-left: 0;
+      list-style: none;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+    .citation-list li {
+      padding: 6px 10px;
+      border-left: 2px solid var(--border-strong);
+      margin-bottom: 6px;
+      background: var(--bg);
+      border-radius: 0 6px 6px 0;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(15, 23, 20, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius);
+      max-width: 580px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2);
+    }
+    .modal-tabs {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 540px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+    .field-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+    .divider { height: 1px; background: var(--border); margin: 14px 0; }
+    .contact-card {
+      padding: 10px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 8px;
+      font-size: 0.86rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span>IM PRECEPTOR</span>
+        <span id="connectionPill" class="mode-pill">Demo Mode · Fictional Data</span>
+      </div>
+      <nav class="nav" aria-label="Main views">
+        <button class="nav-btn active" data-view="today">Today</button>
+        <button class="nav-btn" data-view="year">Year path</button>
+        <button class="nav-btn" data-view="review">Quarter review</button>
+        <button class="icon-btn" id="openSettingsBtn" title="Configuration & Cloud Sync">⚙ Settings</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== VIEW 1: TODAY ==================== -->
+    <section id="view-today" class="view active">
+      <!-- Timeline & Date Card -->
+      <div class="card">
+        <div class="timeline-header">
+          <div>
+            <div class="eyebrow-muted" id="clinicSettingDisplay">Telemedicine-Primary · Student: LIC-2026-A</div>
+            <div style="font-weight: 600; font-size: 1.02rem; margin-top: 2px;" id="clinicDateHeading">Wednesday, December 2, 2026</div>
+          </div>
+          <div class="date-picker-wrap">
+            <label for="clinicDateInput" class="small">Clinic date:</label>
+            <input type="date" id="clinicDateInput" class="date-input" />
+            <span id="phaseBadge" class="badge badge-coaching">Early Clerkship</span>
+          </div>
+        </div>
+
+        <div class="timeline-track" id="timelineTrack">
+          <div class="timeline-line"></div>
+          <div class="timeline-progress" id="timelineProgress" style="width: 32%;"></div>
+          <div class="timeline-node">
+            <div class="node-dot passed"></div>
+            <span id="tlStartLabel">Sep Start</span>
+          </div>
+          <div class="timeline-node">
+            <div class="node-dot diamond" id="tlFebDot"></div>
+            <span id="tlFebLabel">February</span>
+          </div>
+          <div class="timeline-node">
+            <div class="node-dot diamond" id="tlAugDot"></div>
+            <span id="tlAugLabel">August</span>
+          </div>
+          <div class="timeline-today-pin" id="timelineTodayPin" style="left: 32%;">
+            <div class="today-dot"></div>
+            <div class="today-label">Today</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quiet Persistence / Red Flag Nudge (Rendered dynamically when triggered) -->
+      <div id="persistenceNudgeSlot"></div>
+
+      <!-- Last Week's Teaching Case Follow-Up Banner (Rendered dynamically if open) -->
+      <div id="teachingCaseFollowupSlot"></div>
+
+      <!-- Main Today's Focus Card -->
+      <div class="card" id="focusCard">
+        <div class="card-header">
+          <div>
+            <div class="eyebrow" id="focusEyebrow">TODAY'S FOCUS · PHYSICAL EXAM</div>
+            <h1 id="focusQuestion" style="margin-top: 4px;">Can they choose a focused exam component and explain why?</h1>
+          </div>
+          <span class="badge badge-coaching">Coaching Target</span>
+        </div>
+
+        <div class="focus-meta" id="focusMeta"></div>
+        <div class="coaching-disclaimer" id="focusDisclaimer">Coaching target — not a December school requirement.</div>
+
+        <div class="btn-row" id="focusIdleActions">
+          <button class="btn btn-primary" id="startObserveBtn">Record what I saw</button>
+          <button class="btn" id="swapCardBtn">Swap card</button>
+          <button class="btn" id="somethingElseBtn">+ Something else stood out</button>
+        </div>
+
+        <!-- Inline Swap Picker -->
+        <div id="swapPicker" style="display:none; margin-top:14px; padding-top:14px; border-top:1px solid var(--border);">
+          <div class="step-label">Choose a different focus card for today:</div>
+          <div class="chip-group" id="swapSkillChips"></div>
+        </div>
+
+        <!-- Post-Clinic Branching Form -->
+        <div id="observationForm" style="display:none;">
+          <!-- Dynamic Branching Steps Rendered Here -->
+          <div id="branchingSteps"></div>
+
+          <!-- Draft Feedback & Save Controls -->
+          <div id="draftSection" style="display:none;" class="step-block">
+            <div id="draftConflictBanner" class="conflict-banner" style="display:none;">
+              <strong>Draft mismatch:</strong> You edited the draft, and your answers above changed.
+              <div class="btn-row" style="margin-top:8px;">
+                <button class="btn btn-sm" id="regenDraftBtn">Update draft to match answers</button>
+                <button class="btn btn-sm btn-ghost" id="keepEditBtn">Keep my edited text</button>
+              </div>
+            </div>
+
+            <label class="step-label" for="feedbackDraftInput">Suggested student-facing feedback (editable)</label>
+            <textarea id="feedbackDraftInput" placeholder="Deterministic draft will appear here..."></textarea>
+
+            <div style="margin-top: 10px;">
+              <button class="btn btn-sm btn-ghost" id="toggleDetailBtn" type="button">+ Add a specific example / detail</button>
+              <div id="detailInputWrap" style="display:none; margin-top: 6px;">
+                <input type="text" id="specificDetailInput" placeholder="e.g., Patient with dyspnea; student asked to check JVP and lung bases..." />
+              </div>
+            </div>
+
+            <label class="checkbox-row">
+              <input type="checkbox" id="discussedCheckbox" />
+              <span><strong>Marked as discussed with student</strong> (only check once you have actually shared this feedback)</span>
+            </label>
+
+            <label class="checkbox-row">
+              <input type="checkbox" id="concernCheckbox" />
+              <span><strong>Flag a performance or progression concern</strong> (surfaces CU CSB LIC contact pathway immediately)</span>
+            </label>
+
+            <div id="saveErrorBanner" class="error-banner" style="display:none;"></div>
+
+            <div class="btn-row">
+              <button class="btn btn-primary" id="saveObservationBtn">Save observation</button>
+              <button class="btn" id="cancelObserveBtn">Cancel</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Optional Collapsed Panel: Teaching Case & Condition Exposure -->
+      <details class="panel" id="exposurePanel">
+        <summary>
+          <span>Teaching case tie-in &amp; What we saw this week <span class="small" style="font-weight:400;">· optional</span></span>
+        </summary>
+        <div class="panel-body">
+          <!-- Teaching Case Tie-In -->
+          <div style="margin-bottom: 16px;">
+            <div class="eyebrow-muted">Weekly Teaching Case Prompt (Optional Bridge)</div>
+            <p class="small" style="margin: 4px 0 8px;">Tailored to your student's current coaching gap. Saved responses count as a <strong>Case Exercise</strong>, never live clinical performance.</p>
+            <div class="card-soft" style="margin-bottom: 8px; padding: 12px;">
+              <div id="suggestedCasePrompt" style="font-size: 0.9rem; font-weight: 500;"></div>
+              <div class="btn-row" style="margin-top: 8px;">
+                <button class="btn btn-sm" id="copyCasePromptBtn" type="button">Copy prompt</button>
+                <button class="btn btn-sm btn-primary" id="assignCasePromptBtn" type="button">Track for next clinic</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Condition Exposure Tags -->
+          <div>
+            <div class="eyebrow-muted">Condition Exposure Tags (Not Competence Evidence)</div>
+            <p class="small" style="margin: 4px 0 8px;">Log broad topics seen this week (e.g., HTN, T2DM, anemia). Never used to infer competence or replace the student's official SOM logger.</p>
+            <div style="display:flex; gap:8px;">
+              <input type="text" id="exposureInput" placeholder="Type conditions separated by commas (e.g., HTN, T2DM, CHF)" />
+              <button class="btn btn-primary" id="saveExposureBtn" type="button" style="white-space:nowrap;">Log tags</button>
+            </div>
+            <div class="chip-group" style="margin-top: 8px;" id="quickExposureChips"></div>
+            <div class="tag-list" id="todayExposureList"></div>
+          </div>
+        </div>
+      </details>
+
+      <!-- Recent Activity (Compact) -->
+      <details class="panel" id="recentPanel">
+        <summary>
+          <span>Recent logged sessions (<span id="recentCount">0</span>)</span>
+        </summary>
+        <div class="panel-body" id="recentEntriesList"></div>
+      </details>
+    </section>
+
+    <!-- ==================== VIEW 2: YEAR PATH ==================== -->
+    <section id="view-year" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="eyebrow">LONGITUDINAL PROGRESSION</div>
+            <h1>Year Path: Benchmarks vs. Observed Evidence</h1>
+          </div>
+          <span class="badge badge-benchmark">CU Anschutz IM Benchmarks</span>
+        </div>
+        <p class="muted">Each core skill keeps <strong>School Benchmarks</strong> (February &amp; August), <strong>Coaching Targets</strong>, and your <strong>Dated Evidence</strong> strictly separate. No percentages or automated grades—just clear progression of independence.</p>
+      </div>
+
+      <div id="yearPathList"></div>
+
+      <div class="card-soft">
+        <div class="eyebrow-muted">Other Clinical Domains &amp; Telemedicine Reality</div>
+        <p class="small" style="margin-top:4px;">Domains like Professionalism, Compassion, Patient Context, EBM, and Self-Directed Learning are assessed on consistency (<em>Not consistently / Yes / Exemplary</em>) rather than February/August ladders. In <strong>Telemedicine-Primary</strong> mode, Technical Skills defaults to <em>Not expected in telemedicine (OASIS: Insufficient contact to judge)</em> unless logged during an in-person session.</p>
+        <div id="otherDomainsSummary" class="tag-list"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: QUARTER REVIEW ==================== -->
+    <section id="view-review" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="eyebrow">ASSESSMENT EVIDENCE ASSEMBLER</div>
+            <h1>Quarter &amp; OASIS Review</h1>
+          </div>
+          <span class="badge badge-evidence">Preceptor selects final OASIS ratings</span>
+        </div>
+        <p class="muted">Drafts third-person, verb-based eye-witness narratives directly from your dated observations. Expand any section to verify the exact source records.</p>
+
+        <div class="review-controls">
+          <div>
+            <label class="field-label" for="reviewPreset">Reporting Window</label>
+            <select id="reviewPreset">
+              <option value="all">Full Academic Year</option>
+              <option value="midyear">Midyear Window (Start → Feb)</option>
+              <option value="spring">Spring Window (Feb → Aug)</option>
+              <option value="q1">Fall Quarter (Sep – Dec)</option>
+              <option value="custom">Custom Date Range</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="reviewFormType">Target CU Form</label>
+            <select id="reviewFormType">
+              <option value="comprehensive">End-of-Year Comprehensive (Full OASIS)</option>
+              <option value="midyear_core">Midyear Core Assessment (6 Core EPAs Only)</option>
+            </select>
+          </div>
+          <div id="customStartWrap" style="display:none;">
+            <label class="field-label" for="reviewStart">Start Date</label>
+            <input type="date" id="reviewStart" class="date-input" style="width:100%;" />
+          </div>
+          <div id="customEndWrap" style="display:none;">
+            <label class="field-label" for="reviewEnd">End Date</label>
+            <input type="date" id="reviewEnd" class="date-input" style="width:100%;" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Snapshot: 1 Strength, 1 Change, 1 Next Goal -->
+      <div id="reviewSnapshotSlot"></div>
+
+      <!-- OASIS Grouped Sections -->
+      <div id="reviewSectionsSlot"></div>
+
+      <!-- Condition Exposure Separate Panel -->
+      <div class="card" id="reviewExposureCard">
+        <div class="eyebrow-muted">Exposure Panel (Separate from Competence)</div>
+        <h3 style="margin-top:4px;">Conditions Logged in This Window</h3>
+        <div id="reviewExposureBody"></div>
+      </div>
+
+      <!-- Equity & Quality Check -->
+      <div class="card-soft">
+        <div class="eyebrow-muted">CU Anschutz Equity &amp; Quality Self-Check (Preceptor Manual p. 14)</div>
+        <ul class="small" style="margin: 6px 0 0 18px; padding: 0;">
+          <li>Are your narrative boxes specific, verb-based, and &gt;100 words where possible?</li>
+          <li>Are you describing observed clinical skills and behaviors rather than personal traits or adjectives?</li>
+          <li>Would you write the exact same phrasing if the student were a different gender or race?</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODAL: SOMETHING ELSE STOOD OUT ==================== -->
+  <div class="modal-backdrop" id="otherModal">
+    <div class="modal">
+      <div class="card-header">
+        <div>
+          <div class="eyebrow">UNSCHEDULED OBSERVATION</div>
+          <h2>Something Else Stood Out</h2>
+        </div>
+        <button class="icon-btn" data-close-modal="otherModal">✕</button>
+      </div>
+      <p class="small" style="margin-bottom:12px;">Saved as its own separate observation—never misclassified under Today's Focus card.</p>
+
+      <div class="modal-tabs">
+        <button class="btn btn-sm btn-primary" data-other-tab="domain">Other Domains (Q23–Q30)</button>
+        <button class="btn btn-sm" data-other-tab="award">⭐ Professionalism Award (Q44)</button>
+        <button class="btn btn-sm" data-other-tab="cohort">Cohort Follow-Up (Q31)</button>
+      </div>
+
+      <!-- Tab 1: Other Domains -->
+      <div id="otherTabDomain">
+        <div style="margin-bottom: 10px;">
+          <label class="field-label" for="otherDomainSelect">Domain</label>
+          <select id="otherDomainSelect">
+            <option value="ebm">Evidence-Based Medicine (Q23)</option>
+            <option value="professionalism">Professionalism (Q24)</option>
+            <option value="compassion">Compassion, Empathy &amp; Inclusion (Q25)</option>
+            <option value="advocacy">Patient &amp; Family Advocacy (Q26)</option>
+            <option value="situational">Situational Awareness &amp; Teamwork (Q27)</option>
+            <option value="ipe">Interprofessional Collaboration (Q28)</option>
+            <option value="sdl">Self-Directed Learning / Agency (Q29)</option>
+            <option value="context">Consideration of Patient Context (Q30)</option>
+            <option value="urgent">Urgent / Emergent Care Recognition (Q21)</option>
+            <option value="technical">Technical Skills (Q20 - In-Person Only)</option>
+          </select>
+        </div>
+        <div style="margin-bottom: 10px;">
+          <label class="field-label">Observed Consistency / Level</label>
+          <div class="chip-group" id="otherConsistencyChips">
+            <button type="button" class="choice-chip selected" data-val="Yes">Yes (Solid / Consistent)</button>
+            <button type="button" class="choice-chip" data-val="Exemplary">Exemplary (Rare / Exceptional)</button>
+            <button type="button" class="choice-chip" data-val="Not consistently">Not consistently (Needs growth)</button>
+          </div>
+          <div class="small" style="margin-top:4px;">OASIS requires a specific comment for <em>Not consistently</em> and <em>Exemplary</em>.</div>
+        </div>
+        <div style="margin-bottom: 10px;">
+          <label class="field-label" for="otherDomainNote">What did you observe? (Use verbs, not adjectives)</label>
+          <textarea id="otherDomainNote" placeholder="e.g., When patient mentioned cost barriers for inhalers, student proposed a generic alternative and checked pharmacy pricing."></textarea>
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="otherDiscussedCheck" />
+          <span>Discussed with student</span>
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" id="otherConcernCheck" />
+          <span>Flag as progression / professionalism concern</span>
+        </label>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="saveOtherDomainBtn">Save separate observation</button>
+        </div>
+      </div>
+
+      <!-- Tab 2: Professionalism Award -->
+      <div id="otherTabAward" style="display:none;">
+        <p class="small" style="margin-bottom:10px;">Saved in a standalone block for OASIS Q44 (remember: reviewers cannot see your other evaluation boxes).</p>
+        <div style="margin-bottom:10px;">
+          <label class="field-label">Award Category</label>
+          <div class="chip-group" id="awardCategoryChips">
+            <button type="button" class="choice-chip selected" data-val="Involvement">Involvement</button>
+            <button type="button" class="choice-chip" data-val="Integrity">Integrity</button>
+            <button type="button" class="choice-chip" data-val="Interaction">Interaction</button>
+            <button type="button" class="choice-chip" data-val="Introspection">Introspection</button>
+          </div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label class="field-label" for="awardNote">Specific story demonstrating exemplary professionalism</label>
+          <textarea id="awardNote" placeholder="Describe the concrete action that built trust, showed advocacy, or modeled introspection..."></textarea>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="saveAwardBtn">Save ⭐ Award Moment</button>
+        </div>
+      </div>
+
+      <!-- Tab 3: Cohort Patient Engagement -->
+      <div id="otherTabCohort" style="display:none;">
+        <p class="small" style="margin-bottom:10px;">Tracks outside-clinic continuity (lab follow-up calls, portal coordination, ED/inpatient/consult visits) to inform OASIS Q31.</p>
+        <div style="margin-bottom:10px;">
+          <label class="field-label" for="cohortNote">What cohort follow-up occurred?</label>
+          <textarea id="cohortNote" placeholder="e.g., Followed up A1c result for longitudinal diabetes patient, drafted plan with me, and called patient to review next steps."></textarea>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="saveCohortBtn">Save Cohort Touchpoint</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CSB SUPPORT & RED FLAG GUIDE ==================== -->
+  <div class="modal-backdrop" id="supportModal">
+    <div class="modal">
+      <div class="card-header">
+        <div>
+          <div class="eyebrow" style="color: var(--amber-text);">CU CSB LIC SUPPORT PATHWAY</div>
+          <h2>When a Skill Stalls or a Concern Arises</h2>
+        </div>
+        <button class="icon-btn" data-close-modal="supportModal">✕</button>
+      </div>
+      <p class="muted">From <em>Benchmarks_IM.pdf (p. 3)</em>: Early in the academic year, many struggles are normal. However, if challenges persist after feedback and guidance, do not wait for a quarterly summary—reach out early.</p>
+
+      <div class="card-soft" style="margin: 12px 0;">
+        <strong>Recommended Steps:</strong>
+        <ol class="small" style="margin: 6px 0 0 18px; padding: 0; color: var(--text);">
+          <li>Meet briefly 1-on-1 with the student; share specific observed behaviors and get their perspective.</li>
+          <li>Create one concrete, observable plan together for the next session.</li>
+          <li>Continue documenting dated, verb-based examples in this dashboard.</li>
+          <li>Contact the LIC Director or Outpatient IM Liaison for support—you do not have to manage remediation alone.</li>
+        </ol>
+      </div>
+
+      <div class="eyebrow-muted" style="margin-bottom: 8px;">Direct CSB LIC Contacts (2026–2027 Manual)</div>
+      <div class="contact-card"><strong>Dr. Alyssa Nash</strong> · Outpatient Internal Medicine Liaison<br><span class="small">alyssa.nash@uchealth.org · 954-650-0703</span></div>
+      <div class="contact-card"><strong>Dr. Heather Cassidy</strong> · CSB LIC Director (Community Engagement &amp; Children's)<br><span class="small">Heather.Cassidy@cuanschutz.edu · 719-338-9048</span></div>
+      <div class="contact-card"><strong>Dr. John Frerichs</strong> · CSB LIC Director (Inquiry LIC)<br><span class="small">John.Frerichs@cuanschutz.edu · 719-425-0933</span></div>
+      <div class="contact-card"><strong>Dr. Jaime Baker</strong> · Assistant Dean, Colorado Springs Branch<br><span class="small">Jaime.L.Baker@cuanschutz.edu · 614-747-3523</span></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SETTINGS & CLOUDFLARE SYNC ==================== -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="card-header">
+        <div>
+          <div class="eyebrow">CONFIGURATION</div>
+          <h2>Clerkship &amp; Cloud Sync Settings</h2>
+        </div>
+        <button class="icon-btn" data-close-modal="settingsModal">✕</button>
+      </div>
+
+      <div class="form-grid">
+        <div>
+          <label class="field-label" for="cfgStudentId">Internal Student Identifier (No PHI)</label>
+          <input type="text" id="cfgStudentId" value="LIC-2026-A" />
+        </div>
+        <div>
+          <label class="field-label" for="cfgSetting">Clinic Setting Profile</label>
+          <select id="cfgSetting">
+            <option value="Telemedicine-Primary">Telemedicine-Primary</option>
+            <option value="Hybrid">Hybrid (Telemedicine + In-Person)</option>
+            <option value="In-Person">In-Person Primary</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="cfgStartDate">Clerkship Start Date</label>
+          <input type="date" id="cfgStartDate" />
+        </div>
+        <div>
+          <label class="field-label" for="cfgFebDate">Midyear Checkpoint (February)</label>
+          <input type="date" id="cfgFebDate" />
+        </div>
+        <div>
+          <label class="field-label" for="cfgAugDate">End-of-Year Checkpoint (August)</label>
+          <input type="date" id="cfgAugDate" />
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="eyebrow-muted">Cloudflare Worker Sync (Optional)</div>
+      <p class="small" style="margin: 4px 0 10px;">Your <code>PRECEPTOR_TOKEN</code> is held strictly in page memory—never written to localStorage or URLs. When connected, saves require a confirmed server response (no silent local fallback).</p>
+
+      <div style="margin-bottom: 10px;">
+        <label class="field-label" for="cfgApiUrl">Worker API Base URL (e.g., https://im-preceptor.your-subdomain.workers.dev)</label>
+        <input type="url" id="cfgApiUrl" placeholder="Leave blank for in-memory Demo Mode" />
+      </div>
+      <div style="margin-bottom: 10px;">
+        <label class="field-label" for="cfgToken">Preceptor Token (in-memory only)</label>
+        <input type="password" id="cfgToken" placeholder="Enter PRECEPTOR_TOKEN to connect" />
+      </div>
+
+      <div id="cloudStatusMsg" class="small" style="margin-bottom: 10px;"></div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" id="saveSettingsBtn">Save settings &amp; connect</button>
+        <button class="btn" id="clearDemoBtn">Start blank (clear demo data)</button>
+        <button class="btn btn-ghost" id="reloadDemoBtn">Load fictional demo data</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="success-toast" id="toast">Saved</div>
+
+  <script>
+    // =========================================================================
+    // 1. CU ANSCHUTZ BENCHMARK LIBRARY & 6 CORE SKILL BRANCHING DEFINITIONS
+    // =========================================================================
+    const CORE_SKILLS = {
+      physical_exam: {
+        id: 'physical_exam',
+        name: 'Physical Exam',
+        oasisGroup: 'hp',
+        oasisQ: 'Q7–Q8',
+        coachingQuestion: 'Can they choose a focused exam component and explain why?',
+        when: 'After the history on the first suitable telemedicine visit.',
+        lookFor: 'An exam choice tied directly to the history, offered before you prompt.',
+        partialProgress: 'They choose a focused component after you ask what they would examine.',
+        febAnchor: 'With minimal supervisor input, starting to perform an appropriately focused physical exam based on concern and history gathered; demonstrates patient-centered techniques.',
+        augAnchor: 'Performs PE guided by history, initial findings, and working differential for common chief concerns; adapts PE for individual patient needs; identifies/describes abnormal findings.',
+        citation: 'Benchmarks_IM.pdf p. 4–5',
+        teachingCasePrompt: 'For today’s teaching case, list 2 focused physical exam maneuvers you would perform in person and state what finding each would help confirm or rule out.',
+        modalities: [
+          { id: 'exam_plan', label: 'Exam plan only (verbal)' },
+          { id: 'video_component', label: 'Video component' },
+          { id: 'hands_on', label: 'Hands-on exam' },
+          { id: 'no_opportunity', label: 'No opportunity' },
+          { id: 'did_not_observe', label: 'Did not observe' }
+        ]
+      },
+      history: {
+        id: 'history',
+        name: 'History',
+        oasisGroup: 'hp',
+        oasisQ: 'Q5–Q6',
+        coachingQuestion: 'Can they establish the main concern and timeline without you filling in key gaps?',
+        when: 'During the opening 5–8 minutes of a straightforward adult visit.',
+        lookFor: 'An organized chronology and pertinent positives/negatives gathered independently.',
+        partialProgress: 'Gathers main story but needs your prompting to clarify timeline or key red flags.',
+        febAnchor: 'Independently obtains a complete and accurate history in an organized fashion on a minimum of 2 patients per session; starting to navigate less straightforward encounters.',
+        augAnchor: 'Independently obtains a complete and accurate history in an organized fashion for a minimum of 3–4 patients per session; navigates encounters with >1 common concern.',
+        citation: 'Benchmarks_IM.pdf p. 4',
+        teachingCasePrompt: 'Review today’s teaching case and list 3 additional history questions that would most help narrow the differential if the patient returned.',
+        modalities: [
+          { id: 'live_telemed', label: 'Live telemedicine encounter' },
+          { id: 'hands_on', label: 'In-person encounter' },
+          { id: 'no_opportunity', label: 'No opportunity' },
+          { id: 'did_not_observe', label: 'Did not observe' }
+        ]
+      },
+      differential: {
+        id: 'differential',
+        name: 'Differential Diagnosis',
+        oasisGroup: 'ddx_mgmt',
+        oasisQ: 'Q10–Q11',
+        coachingQuestion: 'Before hearing yours, do they rank their differential and give one supporting finding?',
+        when: 'Right after the patient encounter, before you share your assessment.',
+        lookFor: 'A ranked 3-item differential tied to specific patient history or chart data.',
+        partialProgress: 'Lists plausible diagnoses but needs prompting to prioritize or justify them.',
+        febAnchor: 'Starting to develop an appropriate differential based on patient characteristics, history, PE, and study results; starting to provide justification using history/record.',
+        augAnchor: 'Independently develops a prioritized, accurate, age-appropriate differential; consistently provides justification using patient, record, and outside sources; knows when/how to escalate.',
+        citation: 'Benchmarks_IM.pdf p. 5',
+        teachingCasePrompt: 'For today’s teaching case, write a ranked 3-item differential diagnosis with 1 supporting finding and 1 refuting or distinguishing feature for each.',
+        modalities: [
+          { id: 'live_discussion', label: 'Live clinical discussion' },
+          { id: 'case_exercise', label: 'Teaching case exercise' },
+          { id: 'no_opportunity', label: 'No opportunity' },
+          { id: 'did_not_observe', label: 'Did not observe' }
+        ]
+      },
+      management: {
+        id: 'management',
+        name: 'Management Plan',
+        oasisGroup: 'ddx_mgmt',
+        oasisQ: 'Q12–Q13',
+        coachingQuestion: 'Do they propose one concrete next step (plan, test, or screening) before you give yours, and explain why?',
+        when: 'During the assessment/plan discussion before closing the visit.',
+        lookFor: 'A specific diagnostic test, treatment step, or preventive recommendation with clear rationale.',
+        partialProgress: 'Identifies the general direction after a cue but relies on you for concrete next steps.',
+        febAnchor: 'Starting to suggest management plans for primary concern; starting to recommend and interpret appropriate diagnostic tests based on working differential; recognizes critical results.',
+        augAnchor: 'Consistently suggests and develops appropriate plans with preceptor support; clearly communicates patient-centered plans; appropriately recommends/interprets tests and preventive guidelines.',
+        citation: 'Benchmarks_IM.pdf p. 5–6',
+        teachingCasePrompt: 'For today’s teaching case, propose a step-by-step diagnostic and management plan, including 1 relevant preventive care or screening item.',
+        modalities: [
+          { id: 'live_discussion', label: 'Live clinical discussion' },
+          { id: 'case_exercise', label: 'Teaching case exercise' },
+          { id: 'no_opportunity', label: 'No opportunity' },
+          { id: 'did_not_observe', label: 'Did not observe' }
+        ]
+      },
+      documentation: {
+        id: 'documentation',
+        name: 'Written Documentation',
+        oasisGroup: 'doc_oral',
+        oasisQ: 'Q15–Q16',
+        coachingQuestion: 'In the student’s own draft, are key findings accurate and can you see why the plan follows?',
+        when: 'When reviewing a student-authored note or a written teaching-case Assessment & Plan.',
+        lookFor: 'Accurate, concise findings and explicit clinical reasoning connecting data to the plan.',
+        partialProgress: 'Accurate basic facts, but needs substantial editing for conciseness or reasoning.',
+        febAnchor: 'Accurately documents H&P with minimal omissions; increasingly concise yet complete with some editing; documents agreed assessment/plan in a timely fashion.',
+        augAnchor: 'Documents H&P with minimal editing in timely fashion; demonstrates understanding of differential and reasoning behind tests/plans; common notes usable with minimal edits.',
+        citation: 'Benchmarks_IM.pdf p. 6–7',
+        teachingCasePrompt: 'Draft a concise 1-paragraph Assessment & Plan for today’s teaching case explaining your lead diagnosis, key alternatives, and rationale for next steps.',
+        modalities: [
+          { id: 'live_note', label: 'Student-authored live chart note' },
+          { id: 'case_exercise', label: 'Teaching case written exercise' },
+          { id: 'attending_wrote', label: 'Attending wrote note (no student draft)' },
+          { id: 'did_not_observe', label: 'Did not observe' }
+        ]
+      },
+      oral_presentation: {
+        id: 'oral_presentation',
+        name: 'Oral Presentation',
+        oasisGroup: 'doc_oral',
+        oasisQ: 'Q17–Q18',
+        coachingQuestion: 'Can you identify the main concern and pertinent findings without redirecting the presentation?',
+        when: 'When the student presents a patient after an independent interview or pre-visit chart review.',
+        lookFor: 'Standard organized format with pertinent details kept in the right section.',
+        partialProgress: 'Uses standard format but includes non-pertinent details or needs redirection.',
+        febAnchor: 'Consistently uses a standard medical presentation format and keeps info in the right section; working to minimize editorializing and distinguish pertinent from less pertinent info.',
+        augAnchor: 'Consistently presents pertinent info in an organized manner with minimal editorializing; adjusts content, length, and complexity to match situation and audience.',
+        citation: 'Benchmarks_IM.pdf p. 7',
+        teachingCasePrompt: 'Prepare a crisp 2-minute oral presentation of today’s teaching case for the start of next clinic, emphasizing pertinent positives/negatives.',
+        modalities: [
+          { id: 'live_telemed', label: 'Live telemedicine presentation' },
+          { id: 'case_exercise', label: 'Teaching case presentation' },
+          { id: 'no_opportunity', label: 'No opportunity' },
+          { id: 'did_not_observe', label: 'Did not observe' }
+        ]
+      }
+    };
+
+    const OTHER_DOMAIN_LABELS = {
+      ebm: 'Evidence-Based Medicine (Q23)',
+      professionalism: 'Professionalism (Q24)',
+      compassion: 'Compassion & Inclusion (Q25)',
+      advocacy: 'Advocacy (Q26)',
+      situational: 'Situational Awareness (Q27)',
+      ipe: 'Interprofessional Collaboration (Q28)',
+      sdl: 'Self-Directed Learning / Agency (Q29)',
+      context: 'Patient Context (Q30)',
+      urgent: 'Urgent / Emergent Care (Q21)',
+      technical: 'Technical Skills (Q20)'
+    };
+
+    const SUPPORT_LEVEL_LABELS = {
+      minimal: 'Independent → minimal input/revisions',
+      substantial: 'On their own → substantial input/revisions',
+      together: 'Did it together (prompting & direction)',
+      modeled: 'Student watched me do it',
+      unknown: 'Could not judge / No opportunity'
+    };
+
+    const COMMON_IM_TAGS = ['Hypertension', 'Diabetes (T2DM)', 'Hyperlipidemia', 'Anemia', 'CHF', 'COPD / Asthma', 'Dyspnea', 'Chest Pain', 'CKD', 'Thyroid Disease', 'Back Pain', 'Depression / Anxiety', 'Preventive Care'];
+
+    // =========================================================================
+    // 2. APPLICATION STATE & FICTIONAL DEMO DATA
+    // =========================================================================
+    let state = {
+      config: {
+        studentId: 'LIC-2026-A',
+        setting: 'Telemedicine-Primary',
+        startDate: '2026-09-01',
+        febDate: '2027-02-15',
+        augDate: '2027-08-15',
+        apiUrl: '',
+        token: '' // In-memory only!
+      },
+      clinicDate: '2026-12-02',
+      activeSkillId: null,
+      entries: [],
+      openTeachingCase: null,
+      // Current form state
+      form: {
+        open: false,
+        modality: null,
+        q1: null,
+        q2: null,
+        q3: null,
+        complexity: 'Common',
+        volSuitable: '2',
+        volObserved: '1',
+        draftEditedManually: false,
+        draftConflict: false,
+        lastGeneratedDraft: ''
+      },
+      otherModal: {
+        tab: 'domain',
+        consistency: 'Yes',
+        awardCategory: 'Involvement'
+      }
+    };
+
+    function createDemoEntries() {
+      return [
+        {
+          id: 'demo-1',
+          type: 'observation',
+          date: '2026-10-14',
+          skillId: 'history',
+          modality: 'live_telemed',
+          complexity: 'Common',
+          supportLevel: 'together',
+          answers: { q1: 'together', volSuitable: '2', volObserved: '1' },
+          detail: 'Patient with persistent cough; needed cues to ask about ACE-i use and nocturnal symptoms.',
+          draft: 'You gathered the main concern warmly, and we worked together to fill in timeline details and medication triggers. Next clinic, try asking about timeline and red-flag symptoms before turning to me.',
+          discussed: true,
+          concernFlag: false
+        },
+        {
+          id: 'demo-2',
+          type: 'observation',
+          date: '2026-11-04',
+          skillId: 'physical_exam',
+          modality: 'exam_plan',
+          complexity: 'Common',
+          supportLevel: 'together',
+          answers: { q1: 'after_cue', q2: 'without_cue' },
+          detail: 'Visit for bilateral leg swelling; proposed checking pitting edema and JVP after I asked what they would examine.',
+          draft: 'When I asked what you would examine, you chose a focused component and explained what finding you were looking for. Next time, offer the exam choice and your rationale before I ask. We will find a separate opportunity to observe hands-on technique.',
+          discussed: true,
+          concernFlag: false
+        },
+        {
+          id: 'demo-3',
+          type: 'observation',
+          date: '2026-11-11',
+          skillId: 'differential',
+          modality: 'live_discussion',
+          complexity: 'Common',
+          supportLevel: 'substantial',
+          answers: { q1: 'proposed_unranked' },
+          detail: 'Fatigue workup; listed anemia, hypothyroidism, and sleep apnea, then ranked them after I prompted.',
+          draft: 'You proposed a reasonable differential before hearing mine, and with prompting you ranked the diagnoses using patient history. Next time, commit to your top diagnosis and one supporting finding up front.',
+          discussed: true,
+          concernFlag: false
+        },
+        {
+          id: 'demo-4',
+          type: 'observation',
+          date: '2026-11-18',
+          skillId: 'history',
+          modality: 'live_telemed',
+          complexity: 'Common',
+          supportLevel: 'minimal',
+          answers: { q1: 'minimal', volSuitable: '2', volObserved: '2' },
+          detail: 'Completed organized histories for both HTN follow-up and knee pain visits with only minor clarifying questions from me.',
+          draft: 'You independently obtained organized, accurate histories on two common visits today with only minor clarifying input from me. Next time, let us try keeping that same structure on a visit with more than one concern.',
+          discussed: true,
+          concernFlag: false
+        },
+        {
+          id: 'demo-5',
+          type: 'other_domain',
+          date: '2026-11-18',
+          domain: 'context',
+          consistency: 'Exemplary',
+          note: 'When the patient mentioned skipping blood pressure medication due to shift work, the student proactively asked about their daily routine and proposed linking dosing to a consistent meal.',
+          discussed: true,
+          concernFlag: false
+        },
+        {
+          id: 'demo-6',
+          type: 'exposure',
+          date: '2026-11-18',
+          tags: ['Hypertension', 'Diabetes (T2DM)', 'Anemia']
+        },
+        {
+          id: 'demo-7',
+          type: 'observation',
+          date: '2026-11-25',
+          skillId: 'physical_exam',
+          modality: 'no_opportunity',
+          complexity: 'Common',
+          supportLevel: 'unknown',
+          answers: {},
+          detail: 'Lab review telemedicine session; no exam planning opportunity arose.',
+          draft: '',
+          discussed: false,
+          concernFlag: false
+        },
+        {
+          id: 'demo-8',
+          type: 'exposure',
+          date: '2026-11-25',
+          tags: ['Diabetes (T2DM)', 'Hyperlipidemia']
+        },
+        {
+          id: 'demo-9',
+          type: 'award',
+          date: '2026-11-25',
+          category: 'Involvement',
+          note: 'Checked in ahead of clinic to flag that a longitudinal cohort patient had an elevated creatinine on recent labs, and drafted patient-friendly talking points before our call.'
+        },
+        {
+          id: 'demo-10',
+          type: 'teaching_case_assigned',
+          date: '2026-11-25',
+          skillId: 'differential',
+          prompt: 'For the anemia teaching case, bring back a ranked 3-item differential with 1 supporting lab or history finding for each.',
+          resolved: false
+        }
+      ];
+    }
+
+    // =========================================================================
+    // 3. DATE & PHASE UTILITIES
+    // =========================================================================
+    function parseDate(str) {
+      if (!str) return new Date();
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function formatDisplayDate(str) {
+      const dt = parseDate(str);
+      return dt.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+    }
+
+    function formatShortDate(str) {
+      const dt = parseDate(str);
+      return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+
+    function getPhaseInfo(clinicDateStr) {
+      const now = parseDate(clinicDateStr).getTime();
+      const start = parseDate(state.config.startDate).getTime();
+      const feb = parseDate(state.config.febDate).getTime();
+      const aug = parseDate(state.config.augDate).getTime();
+
+      const total = Math.max(1, aug - start);
+      const pct = Math.max(2, Math.min(98, ((now - start) / total) * 100));
+
+      let label = 'Early Clerkship';
+      let nextAnchor = 'February';
+      if (now < start) {
+        label = 'Pre-Clerkship Setup';
+      } else if (now < feb - 30 * 86400000) {
+        label = 'Early Clerkship · Building toward Feb';
+      } else if (now <= feb + 14 * 86400000) {
+        label = 'Midyear Checkpoint (February)';
+      } else if (now < aug - 45 * 86400000) {
+        label = 'Spring Progression · Building toward Aug';
+        nextAnchor = 'August';
+      } else {
+        label = 'End-of-Year Checkpoint (August)';
+        nextAnchor = 'August';
+      }
+      return { pct, label, nextAnchor, passedFeb: now >= feb, passedAug: now >= aug };
+    }
+
+    // =========================================================================
+    // 4. RECOMMENDATION ENGINE & PERSISTENCE / RED FLAG CHECK
+    // =========================================================================
+    function getRecommendedSkill() {
+      const obs = state.entries.filter(e => e.type === 'observation' && e.skillId && CORE_SKILLS[e.skillId]);
+      // Priority 1: Check for an open coaching goal (latest substantive observation on a skill was not 'minimal')
+      const skillOrder = ['physical_exam', 'history', 'differential', 'management', 'oral_presentation', 'documentation'];
+      const latestBySkill = {};
+      obs.slice().sort((a, b) => a.date.localeCompare(b.date)).forEach(e => {
+        if (e.modality !== 'no_opportunity' && e.modality !== 'did_not_observe' && e.modality !== 'attending_wrote') {
+          latestBySkill[e.skillId] = e;
+        }
+      });
+
+      // If Physical Exam had an open goal (e.g., after_cue) and a missed opportunity later, keep it open!
+      for (const sid of skillOrder) {
+        const last = latestBySkill[sid];
+        if (last && (last.supportLevel === 'together' || last.supportLevel === 'modeled')) {
+          return {
+            skillId: sid,
+            reason: `Rechecking open coaching goal from ${formatShortDate(last.date)} (last needed prompting).`
+          };
+        }
+      }
+
+      // Priority 2: Choose an under-observed core skill (0 substantive observations)
+      for (const sid of skillOrder) {
+        if (!latestBySkill[sid]) {
+          const phase = getPhaseInfo(state.clinicDate);
+          return {
+            skillId: sid,
+            reason: `No substantive observation logged yet—useful building block toward ${phase.nextAnchor}.`
+          };
+        }
+      }
+
+      // Priority 3: Rotate to least-recently observed skill
+      let oldestSkill = skillOrder[0];
+      let oldestDate = '9999-99-99';
+      skillOrder.forEach(sid => {
+        const d = latestBySkill[sid]?.date || '0000-00-00';
+        if (d < oldestDate) { oldestDate = d; oldestSkill = sid; }
+      });
+      return {
+        skillId: oldestSkill,
+        reason: `Rotating focus—last observed on ${formatShortDate(oldestDate)}.`
+      };
+    }
+
+    function detectPersistenceOrConcerns() {
+      const flagged = state.entries.filter(e => e.concernFlag);
+      const stalledSkills = [];
+
+      Object.keys(CORE_SKILLS).forEach(sid => {
+        const sub = state.entries
+          .filter(e => e.type === 'observation' && e.skillId === sid && e.supportLevel && e.supportLevel !== 'unknown')
+          .sort((a, b) => a.date.localeCompare(b.date));
+        if (sub.length >= 3) {
+          const last3 = sub.slice(-3);
+          const allHighSupport = last3.every(e => e.supportLevel === 'together' || e.supportLevel === 'modeled');
+          if (allHighSupport) stalledSkills.push(CORE_SKILLS[sid].name);
+        }
+      });
+
+      return { flaggedCount: flagged.length, stalledSkills };
+    }
+
+    // =========================================================================
+    // 5. DETERMINISTIC FEEDBACK TEMPLATE ENGINE
+    // =========================================================================
+    function generateDeterministicDraft(skillId, form) {
+      const mod = form.modality;
+      if (!mod || mod === 'no_opportunity' || mod === 'did_not_observe' || mod === 'attending_wrote') {
+        return '';
+      }
+
+      const complexNote = form.complexity === 'Complex' ? ' on a complex encounter' : '';
+
+      // 1. PHYSICAL EXAM (Reference Implementation)
+      if (skillId === 'physical_exam') {
+        if (mod === 'exam_plan') {
+          if (form.q1 === 'couldn_t_tell') {
+            return 'We briefly touched on exam planning today, though there was not enough detail to judge your selection. Next clinic, share one focused exam component you would prioritize and why.';
+          }
+          if (form.q1 === 'i_chose') {
+            return `I suggested the focused exam component${complexNote} today. Next clinic, after you finish the history, tell me one exam maneuver you would choose first and what finding you would look for.`;
+          }
+          if (form.q1 === 'after_cue') {
+            const q2Text = form.q2 === 'without_cue'
+              ? 'and explained what finding you were looking for without another cue'
+              : form.q2 === 'after_prompt'
+                ? 'and explained its purpose after a brief follow-up prompt'
+                : 'and we talked through what finding it would clarify';
+            return `When I asked what you would examine${complexNote}, you chose a focused component ${q2Text}. Next time, offer the exam choice and your rationale before I ask. We will find a separate opportunity for me to observe hands-on technique.`;
+          }
+          if (form.q1 === 'before_cue') {
+            const q2Text = form.q2 === 'without_cue'
+              ? 'and clearly explained what finding you hoped to clarify'
+              : 'and explained its purpose when prompted';
+            return `Before I prompted you${complexNote}, you proposed a focused exam component tied to the history ${q2Text}. Keep leading with your exam plan unprompted; our next evidence gap is observing hands-on technique when feasible.`;
+          }
+        }
+        if (mod === 'video_component') {
+          if (form.q1 === 'minimal') return `You directed the visible video exam component${complexNote} with minimal input from me. Keep building on that clear patient coaching; we will still look for an in-person opportunity to assess hands-on technique.`;
+          if (form.q1 === 'substantial') return `You initiated the visible video exam component${complexNote} and adjusted after my guidance. Next time, state what specific finding you are inspecting for before guiding the patient.`;
+          if (form.q1 === 'together') return `We walked through the visible video exam component together${complexNote}. Next clinic, try coaching the patient through one focused visual check before I step in.`;
+          if (form.q1 === 'modeled') return `You observed how I coached the patient through the visible video exam${complexNote}. Next clinic, take the lead on guiding one simple visual inspection yourself.`;
+        }
+        if (mod === 'hands_on') {
+          const selText = form.q1 === 'before_cue' ? 'selected a focused exam unprompted' : form.q1 === 'after_cue' ? 'selected a focused exam after a cue' : 'followed the exam plan I suggested';
+          const perfText = form.q2 === 'minimal' ? 'performed the exam with minimal input' : form.q2 === 'substantial' ? 'performed the exam with substantial revisions' : form.q2 === 'together' ? 'performed the exam together with prompting' : 'observed me model the maneuver';
+          const nextStep = form.q2 === 'minimal' ? 'Next time, focus on adapting your exam in real time if an unexpected finding or patient need arises.' : 'Next time, verbalize your focused exam plan first and walk through one maneuver independently.';
+          return `In today’s hands-on exam${complexNote}, you ${selText} and ${perfText}. ${nextStep}`;
+        }
+      }
+
+      // 2. HISTORY
+      if (skillId === 'history') {
+        const volText = form.volObserved && Number(form.volObserved) > 0
+          ? ` (${form.volObserved} of ${form.volSuitable} suitable encounter${Number(form.volSuitable) > 1 ? 's' : ''})`
+          : '';
+        if (form.q1 === 'minimal') return `You independently obtained an organized, accurate history${complexNote}${volText} with only minor clarifying input from me. Next time, aim to apply that same concise structure to an encounter with multiple or less straightforward concerns.`;
+        if (form.q1 === 'substantial') return `You gathered the initial history independently${complexNote}${volText}, and I stepped in to fill several key timeline or symptom gaps. Next clinic, pause before closing the history to check if you have clarified onset, progression, and pertinent red flags.`;
+        if (form.q1 === 'together') return `We gathered the history together${complexNote} with active prompting from me to keep the timeline organized. Next clinic, try leading the opening 5 minutes and establishing the main concern and chronology before I jump in.`;
+        if (form.q1 === 'modeled') return `You observed me gather the history${complexNote} today. Next clinic, take the lead on opening the visit and clarifying the timeline of the primary concern on the first straightforward patient.`;
+      }
+
+      // 3. DIFFERENTIAL DIAGNOSIS
+      if (skillId === 'differential') {
+        const ctx = mod === 'case_exercise' ? 'in our teaching case discussion' : `on today’s visit${complexNote}`;
+        if (form.q1 === 'minimal') return `Before hearing my assessment ${ctx}, you proposed a ranked differential and justified your lead diagnosis with specific clinical findings. Next time, include one key finding that would make you reconsider your top diagnosis.`;
+        if (form.q1 === 'substantial') return `You proposed plausible diagnoses ${ctx}, and needed prompting to rank them or tie them to specific findings. Next clinic, commit to your top 3 diagnoses in order and name one supporting fact for each before I share mine.`;
+        if (form.q1 === 'together') return `We built the differential together ${ctx} with prompting to connect patient findings to candidate diagnoses. Next time, try naming at least two possibilities on your own before asking for my list.`;
+        if (form.q1 === 'modeled') return `I modeled how to prioritize the differential ${ctx} today. Next clinic, come ready to commit to one leading diagnosis and one alternative before I weigh in.`;
+        if (form.q1 === 'couldn_t_tell') return `We did not have enough time to fully assess your differential reasoning ${ctx}. Next clinic, let us reserve two minutes right after the history for you to share your ranked differential.`;
+      }
+
+      // 4. MANAGEMENT PLAN
+      if (skillId === 'management') {
+        const ctx = mod === 'case_exercise' ? 'in our teaching case discussion' : `for today’s patient${complexNote}`;
+        if (form.q1 === 'minimal') return `You independently proposed an appropriate next step ${ctx} and explained your rationale with only minor tweaks from me. Next time, also incorporate relevant preventive care or patient-specific follow-up logistics into your plan.`;
+        if (form.q1 === 'substantial') return `You proposed an initial management direction ${ctx}, and we made substantial revisions to refine the specific tests or treatment step. Next clinic, pair your proposed step with a one-sentence reason why it fits your working diagnosis.`;
+        if (form.q1 === 'together') return `We developed the management plan together ${ctx} after prompting. Next clinic, commit to one concrete next step—even if tentative—and explain why before I offer my plan.`;
+        if (form.q1 === 'modeled') return `You observed how I structured the management plan ${ctx}. Next clinic, propose one initial diagnostic test or follow-up step for the primary concern before I step in.`;
+        if (form.q1 === 'couldn_t_tell') return `There was not enough opportunity to judge independent management planning ${ctx}. Next clinic, let us make proposing the first next step our explicit focus.`;
+      }
+
+      // 5. WRITTEN DOCUMENTATION
+      if (skillId === 'documentation') {
+        const ctx = mod === 'case_exercise' ? 'in your written teaching-case exercise' : `in your student-authored chart note${complexNote}`;
+        if (form.q1 === 'minimal') return `Your documentation ${ctx} was accurate, concise, and clearly showed the reasoning connecting key findings to the plan, requiring minimal edits. Next time, keep refining problem-list prioritization on multi-issue visits.`;
+        if (form.q1 === 'substantial') return `Your draft ${ctx} captured the core facts accurately, and needed substantial editing to tighten conciseness and make the reasoning behind the plan explicit. Next time, add one sentence in your Assessment explaining why your lead diagnosis is most likely.`;
+        if (form.q1 === 'together') return `We drafted and revised the note together ${ctx} with significant guidance on structure and reasoning. Next time, draft the Assessment & Plan paragraph on your own first so we can review your reasoning directly.`;
+        if (form.q1 === 'modeled') return `We reviewed my note structure together today. Next clinic, draft a short Assessment & Plan on one straightforward visit or teaching case so I can give feedback on your own writing.`;
+      }
+
+      // 6. ORAL PRESENTATION
+      if (skillId === 'oral_presentation') {
+        const ctx = mod === 'case_exercise' ? 'in your teaching-case presentation' : `in your presentation today${complexNote}`;
+        if (form.q1 === 'minimal') return `You delivered an organized presentation ${ctx} in a standard format, highlighting pertinent findings with minimal redirection. Next time, practice flexing your length and detail to fit a busy clinic huddle.`;
+        if (form.q1 === 'substantial') return `You used a standard format ${ctx}, and needed redirection to trim less pertinent details so the main concern stood out. Next clinic, lead with a crisp one-line summary and filter your HPI to facts that inform your differential.`;
+        if (form.q1 === 'together') return `We walked through the presentation sections together ${ctx} with prompting to keep subjective and objective data separate. Next time, jot down a quick 3-bullet outline before presenting.`;
+        if (form.q1 === 'modeled') return `You observed how I synthesize a concise clinic presentation today. Next clinic, present the opening summary and HPI of our first straightforward patient using the standard format.`;
+      }
+
+      return '';
+    }
+
+    function deriveSupportLevel(skillId, form) {
+      const mod = form.modality;
+      if (!mod || mod === 'no_opportunity' || mod === 'did_not_observe' || mod === 'attending_wrote') return 'unknown';
+
+      if (skillId === 'physical_exam') {
+        if (mod === 'exam_plan') {
+          if (form.q1 === 'before_cue') return form.q2 === 'without_cue' ? 'minimal' : 'substantial';
+          if (form.q1 === 'after_cue') return 'together';
+          if (form.q1 === 'i_chose') return 'modeled';
+          return 'unknown';
+        }
+        if (mod === 'video_component') return form.q1 || 'unknown';
+        if (mod === 'hands_on') return form.q2 || 'unknown';
+      }
+
+      if (form.q1 === 'minimal') return 'minimal';
+      if (form.q1 === 'substantial' || form.q1 === 'proposed_unranked') return 'substantial';
+      if (form.q1 === 'together') return 'together';
+      if (form.q1 === 'modeled') return 'modeled';
+      return 'unknown';
+    }
+
+    // =========================================================================
+    // 6. RENDERING: TODAY VIEW
+    // =========================================================================
+    function renderToday() {
+      // Header & Timeline
+      document.getElementById('clinicSettingDisplay').textContent =
+        `${state.config.setting} · Student: ${state.config.studentId}`;
+      document.getElementById('clinicDateHeading').textContent = formatDisplayDate(state.clinicDate);
+      document.getElementById('clinicDateInput').value = state.clinicDate;
+
+      const phase = getPhaseInfo(state.clinicDate);
+      document.getElementById('phaseBadge').textContent = phase.label;
+      document.getElementById('timelineProgress').style.width = `${phase.pct}%`;
+      document.getElementById('timelineTodayPin').style.left = `${phase.pct}%`;
+      document.getElementById('tlStartLabel').textContent = formatShortDate(state.config.startDate);
+      document.getElementById('tlFebLabel').textContent = 'February';
+      document.getElementById('tlAugLabel').textContent = 'August';
+      document.getElementById('tlFebDot').classList.toggle('passed', phase.passedFeb);
+      document.getElementById('tlAugDot').classList.toggle('passed', phase.passedAug);
+
+      // Persistence / Red Flag Nudge
+      const nudgeSlot = document.getElementById('persistenceNudgeSlot');
+      const { flaggedCount, stalledSkills } = detectPersistenceOrConcerns();
+      if (flaggedCount > 0 || stalledSkills.length > 0) {
+        const msg = flaggedCount > 0
+          ? `You have ${flaggedCount} flagged progression or professionalism concern(s). Early outreach helps both you and the student.`
+          : `Pattern noticed: ${stalledSkills.join(', ')} needed prompting across 3+ sessions. Early struggles are normal, but persistent challenges after feedback warrant a brief check-in.`;
+        nudgeSlot.innerHTML = `
+          <div class="card-amber">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
+              <div>
+                <div class="eyebrow" style="color:var(--amber-text);">Support Check-In Available</div>
+                <p style="margin:4px 0 0; font-size:0.9rem; color:var(--amber-text);">${msg}</p>
+              </div>
+              <button class="btn btn-sm" id="openSupportBtn">CU CSB Contacts &amp; Guide</button>
+            </div>
+          </div>`;
+        document.getElementById('openSupportBtn').onclick = () => openModal('supportModal');
+      } else {
+        nudgeSlot.innerHTML = '';
+      }
+
+      // Open Teaching Case Follow-Up Banner
+      const tcSlot = document.getElementById('teachingCaseFollowupSlot');
+      const openCase = state.entries.slice().reverse().find(e => e.type === 'teaching_case_assigned' && !e.resolved);
+      if (openCase) {
+        tcSlot.innerHTML = `
+          <div class="card-soft">
+            <div class="eyebrow-muted">Follow-Up on Teaching Case (${formatShortDate(openCase.date)})</div>
+            <p style="margin:4px 0 8px; font-size:0.9rem;">"${escapeHtml(openCase.prompt)}"</p>
+            <div class="chip-group">
+              <button class="btn btn-sm" onclick="resolveTeachingCase('${openCase.id}', 'Yes', 'Completed teaching case independently and applied it to clinic discussion.')">Completed &amp; applied</button>
+              <button class="btn btn-sm" onclick="resolveTeachingCase('${openCase.id}', 'Yes', 'Completed teaching case with brief prompting during review.')">Completed with prompting</button>
+              <button class="btn btn-sm btn-ghost" onclick="resolveTeachingCase('${openCase.id}', null, null)">Dismiss / N/A</button>
+            </div>
+          </div>`;
+      } else {
+        tcSlot.innerHTML = '';
+      }
+
+      // Today's Focus Card
+      const rec = getRecommendedSkill();
+      if (!state.activeSkillId) state.activeSkillId = rec.skillId;
+      const skill = CORE_SKILLS[state.activeSkillId];
+      const whyText = state.activeSkillId === rec.skillId ? rec.reason : 'Selected manually for today’s clinic.';
+      const monthName = parseDate(state.clinicDate).toLocaleDateString('en-US', { month: 'long' });
+
+      document.getElementById('focusEyebrow').textContent = `TODAY'S FOCUS · ${skill.name.toUpperCase()}`;
+      document.getElementById('focusQuestion').textContent = skill.coachingQuestion;
+      document.getElementById('focusMeta').innerHTML = `
+        <div class="focus-meta-row"><strong>When:</strong> ${skill.when}</div>
+        <div class="focus-meta-row"><strong>Look for:</strong> ${skill.lookFor}</div>
+        <div class="focus-meta-row"><strong>Partial progress:</strong> ${skill.partialProgress}</div>
+        <div class="focus-meta-row"><strong>Why now:</strong> ${whyText}</div>
+      `;
+      document.getElementById('focusDisclaimer').textContent = `Coaching target — not a ${monthName} school requirement. (${skill.citation})`;
+
+      // Swap skill chips
+      document.getElementById('swapSkillChips').innerHTML = Object.values(CORE_SKILLS).map(s => `
+        <button type="button" class="choice-chip ${s.id === skill.id ? 'selected' : ''}" onclick="selectFocusSkill('${s.id}')">${s.name}</button>
+      `).join('');
+
+      // Teaching Case Prompt Suggestion
+      document.getElementById('suggestedCasePrompt').textContent = skill.teachingCasePrompt;
+
+      // Quick Exposure Chips & Today's Exposure Tags
+      document.getElementById('quickExposureChips').innerHTML = COMMON_IM_TAGS.slice(0, 8).map(t => `
+        <button type="button" class="choice-chip" style="padding:4px 10px; font-size:0.78rem;" onclick="quickAddExposure('${t}')">+ ${t}</button>
+      `).join('');
+      renderTodayExposures();
+
+      // Recent Entries
+      renderRecentEntries();
+
+      // Branching Form if open
+      if (state.form.open) {
+        renderBranchingSteps();
+      }
+    }
+
+    function renderBranchingSteps() {
+      const skill = CORE_SKILLS[state.activeSkillId];
+      const container = document.getElementById('branchingSteps');
+      const f = state.form;
+      let html = '';
+
+      // Step 1: Modality
+      html += `
+        <div class="step-block">
+          <span class="step-label">1. What could you observe today?</span>
+          <div class="chip-group">
+            ${skill.modalities.map(m => `
+              <button type="button" class="choice-chip ${f.modality === m.id ? 'selected' : ''}" onclick="setFormField('modality', '${m.id}')">${m.label}</button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      // Neutral / Missing Opportunity Branch
+      if (f.modality === 'no_opportunity' || f.modality === 'did_not_observe') {
+        html += `
+          <div class="step-block">
+            <div class="card-soft" style="margin-bottom:0;">
+              <strong>No performance critique created.</strong> Saving this logs a neutral status so your open goal stays active without penalizing the student.
+              <div class="btn-row">
+                <button type="button" class="btn btn-primary btn-sm" onclick="saveNeutralStatus()">Save neutral status</button>
+                <button type="button" class="btn btn-sm" onclick="toggleSwapPicker(true)">Switch to another card</button>
+              </div>
+            </div>
+          </div>`;
+        container.innerHTML = html;
+        document.getElementById('draftSection').style.display = 'none';
+        return;
+      }
+
+      if (f.modality === 'attending_wrote') {
+        html += `
+          <div class="step-block">
+            <div class="card-soft" style="margin-bottom:0;">
+              <strong>Attending-authored notes cannot be used as student writing evidence.</strong>
+              <p class="small" style="margin:6px 0 0;">Log this as no writing sample today, or assign a 1-paragraph Teaching Case Assessment &amp; Plan below.</p>
+              <div class="btn-row">
+                <button type="button" class="btn btn-primary btn-sm" onclick="saveNeutralStatus()">Log no student draft today</button>
+                <button type="button" class="btn btn-sm" onclick="toggleSwapPicker(true)">Switch to another card</button>
+              </div>
+            </div>
+          </div>`;
+        container.innerHTML = html;
+        document.getElementById('draftSection').style.display = 'none';
+        return;
+      }
+
+      // Active Clinical / Exercise Branches
+      if (f.modality) {
+        // Common vs Complex Toggle (Upgrade 2)
+        html += `
+          <div class="step-block">
+            <span class="step-label">Encounter Complexity <span class="small" style="font-weight:400;">(maps directly to OASIS Common vs. Complex questions)</span></span>
+            <div class="chip-group">
+              <button type="button" class="choice-chip ${f.complexity === 'Common' ? 'selected' : ''}" onclick="setFormField('complexity', 'Common')">Common / Straightforward</button>
+              <button type="button" class="choice-chip ${f.complexity === 'Complex' ? 'selected' : ''}" onclick="setFormField('complexity', 'Complex')">Complex / Undifferentiated</button>
+            </div>
+          </div>`;
+
+        // Skill-specific Step 2 (+ Step 3)
+        if (skill.id === 'physical_exam') {
+          if (f.modality === 'exam_plan') {
+            html += renderChoiceStep('2. Did they choose a focused component that fit the history before you suggested one?', 'q1', [
+              { id: 'before_cue', label: 'Before a cue' },
+              { id: 'after_cue', label: 'After a cue' },
+              { id: 'i_chose', label: 'I chose it' },
+              { id: 'couldn_t_tell', label: "Couldn't tell" }
+            ]);
+            if (f.q1 === 'before_cue' || f.q1 === 'after_cue') {
+              html += renderChoiceStep('3. Did they explain what finding they hoped to clarify?', 'q2', [
+                { id: 'without_cue', label: 'Without another cue' },
+                { id: 'after_prompt', label: 'After a prompt' },
+                { id: 'needed_explanation', label: 'Needed my explanation' }
+              ]);
+            }
+          } else if (f.modality === 'video_component') {
+            html += renderChoiceStep('2. How much direction did the visible video component require? (Does not infer hands-on technique)', 'q1', [
+              { id: 'minimal', label: 'Independent / minimal tweaks' },
+              { id: 'substantial', label: 'Needed substantial redirection' },
+              { id: 'together', label: 'Did it together (prompting)' },
+              { id: 'modeled', label: 'I modeled it' }
+            ]);
+          } else if (f.modality === 'hands_on') {
+            html += renderChoiceStep('2. Exam Selection: Did they choose a focused component?', 'q1', [
+              { id: 'before_cue', label: 'Before a cue' },
+              { id: 'after_cue', label: 'After a cue' },
+              { id: 'i_chose', label: 'I chose it' }
+            ]);
+            if (f.q1) {
+              html += renderChoiceStep('3. Exam Performance: How much supervision did technique require?', 'q2', [
+                { id: 'minimal', label: 'Independent / minimal input' },
+                { id: 'substantial', label: 'Substantial input / revisions' },
+                { id: 'together', label: 'Did it together' },
+                { id: 'modeled', label: 'Student observed me' }
+              ]);
+            }
+          }
+        } else if (skill.id === 'history') {
+          html += renderChoiceStep('2. Could they establish the main concern and timeline without you filling in key gaps?', 'q1', [
+            { id: 'minimal', label: 'Independent (minimal tweaks)' },
+            { id: 'substantial', label: 'On their own → substantial gaps/revisions' },
+            { id: 'together', label: 'Did it together (prompting)' },
+            { id: 'modeled', label: 'Student watched me do it' }
+          ]);
+          html += `
+            <div class="step-block">
+              <span class="step-label">3. Session Volume Anchor <span class="small" style="font-weight:400;">(Feb benchmark: 2/session; Aug: 3–4/session)</span></span>
+              <div class="form-grid">
+                <div>
+                  <label class="field-label">Suitable encounters available today</label>
+                  <select onchange="setFormField('volSuitable', this.value)">
+                    ${['1', '2', '3', '4+'].map(v => `<option value="${v}" ${f.volSuitable === v ? 'selected' : ''}>${v}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label">Independent organized histories observed</label>
+                  <select onchange="setFormField('volObserved', this.value)">
+                    ${['0', '1', '2', '3', '4+'].map(v => `<option value="${v}" ${f.volObserved === v ? 'selected' : ''}>${v}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+            </div>`;
+        } else if (skill.id === 'differential') {
+          html += renderChoiceStep('2. Before hearing yours, did they propose, rank, and justify a differential?', 'q1', [
+            { id: 'minimal', label: 'Ranked & justified before cue' },
+            { id: 'substantial', label: 'Proposed differential, needed prompting to rank/justify' },
+            { id: 'together', label: 'Built together with cues' },
+            { id: 'modeled', label: 'I modeled it' },
+            { id: 'couldn_t_tell', label: "Couldn't tell" }
+          ]);
+        } else if (skill.id === 'management') {
+          html += renderChoiceStep('2. Did they propose a next step (plan, diagnostic test, or screening) and explain why?', 'q1', [
+            { id: 'minimal', label: 'Independent (minimal tweaks)' },
+            { id: 'substantial', label: 'Proposed plan → substantial revisions' },
+            { id: 'together', label: 'Developed together after cues' },
+            { id: 'modeled', label: 'I modeled it' },
+            { id: 'couldn_t_tell', label: "Couldn't tell" }
+          ]);
+        } else if (skill.id === 'documentation') {
+          html += renderChoiceStep('2. Are key findings accurate and does the reasoning behind the plan come through?', 'q1', [
+            { id: 'minimal', label: 'Accurate & concise (minimal edits)' },
+            { id: 'substantial', label: 'Accurate core → substantial edits' },
+            { id: 'together', label: 'Drafted together / heavy guidance' },
+            { id: 'modeled', label: 'Reviewed attending note only' }
+          ]);
+        } else if (skill.id === 'oral_presentation') {
+          html += renderChoiceStep('2. Could you identify the main concern and pertinent findings without redirecting?', 'q1', [
+            { id: 'minimal', label: 'Organized & pertinent (minimal tweaks)' },
+            { id: 'substantial', label: 'Standard format → needed redirection on pertinence' },
+            { id: 'together', label: 'Guided through sections together' },
+            { id: 'modeled', label: 'Student observed me' }
+          ]);
+        }
+      }
+
+      container.innerHTML = html;
+
+      // Show draft section once required answers are filled
+      const readyForDraft = checkDraftReady(skill.id, f);
+      const draftSec = document.getElementById('draftSection');
+      if (readyForDraft) {
+        draftSec.style.display = 'block';
+        const newDraft = generateDeterministicDraft(skill.id, f);
+        const textarea = document.getElementById('feedbackDraftInput');
+        if (!f.draftEditedManually) {
+          textarea.value = newDraft;
+          f.lastGeneratedDraft = newDraft;
+          f.draftConflict = false;
+        } else if (newDraft !== f.lastGeneratedDraft) {
+          f.draftConflict = true;
+          f.lastGeneratedDraft = newDraft;
+        }
+        document.getElementById('draftConflictBanner').style.display = f.draftConflict ? 'block' : 'none';
+      } else {
+        draftSec.style.display = 'none';
+      }
+    }
+
+    function renderChoiceStep(label, field, options) {
+      return `
+        <div class="step-block">
+          <span class="step-label">${label}</span>
+          <div class="chip-group">
+            ${options.map(o => `
+              <button type="button" class="choice-chip ${state.form[field] === o.id ? 'selected' : ''}" onclick="setFormField('${field}', '${o.id}')">${o.label}</button>
+            `).join('')}
+          </div>
+        </div>`;
+    }
+
+    function checkDraftReady(skillId, f) {
+      if (!f.modality) return false;
+      if (skillId === 'physical_exam') {
+        if (f.modality === 'exam_plan') {
+          if (f.q1 === 'before_cue' || f.q1 === 'after_cue') return Boolean(f.q2);
+          return Boolean(f.q1);
+        }
+        if (f.modality === 'hands_on') return Boolean(f.q1 && f.q2);
+        return Boolean(f.q1);
+      }
+      return Boolean(f.q1);
+    }
+
+    function renderTodayExposures() {
+      const list = document.getElementById('todayExposureList');
+      const todayTags = state.entries
+        .filter(e => e.type === 'exposure' && e.date === state.clinicDate)
+        .flatMap(e => e.tags || []);
+      const unique = [...new Set(todayTags)];
+      if (!unique.length) {
+        list.innerHTML = '<span class="small">No condition tags logged for this date yet.</span>';
+        return;
+      }
+      list.innerHTML = unique.map(t => `<span class="tag-chip">${escapeHtml(t)}</span>`).join('');
+    }
+
+    function renderRecentEntries() {
+      const sorted = state.entries.slice().sort((a, b) => b.date.localeCompare(a.date));
+      document.getElementById('recentCount').textContent = sorted.length;
+      const container = document.getElementById('recentEntriesList');
+      if (!sorted.length) {
+        container.innerHTML = '<p class="small">No sessions logged yet.</p>';
+        return;
+      }
+      container.innerHTML = sorted.slice(0, 12).map(e => {
+        if (e.type === 'observation') {
+          const sk = CORE_SKILLS[e.skillId];
+          const disc = e.discussed ? '<span class="badge badge-coaching">Discussed</span>' : '<span class="badge">Not yet discussed</span>';
+          const modLabel = sk?.modalities.find(m => m.id === e.modality)?.label || e.modality;
+          return `
+            <div style="padding:10px 0; border-bottom:1px solid var(--border);">
+              <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                <strong>${formatShortDate(e.date)} · ${sk ? sk.name : e.skillId}</strong>
+                <div>
+                  <span class="badge badge-evidence">${modLabel}</span>
+                  ${e.complexity === 'Complex' ? '<span class="badge badge-amber">Complex</span>' : ''}
+                  ${disc}
+                </div>
+              </div>
+              ${e.draft ? `<p class="small" style="margin:6px 0 4px; color:var(--text);">${escapeHtml(e.draft)}</p>` : ''}
+              ${e.detail ? `<p class="small" style="margin:0;"><em>Detail:</em> ${escapeHtml(e.detail)}</p>` : ''}
+              <div style="margin-top:6px;">
+                <button class="btn btn-sm btn-ghost" onclick="copyBriefAssessment('${e.id}')">Copy for Brief Assessment</button>
+              </div>
+            </div>`;
+        }
+        if (e.type === 'other_domain') {
+          return `
+            <div style="padding:10px 0; border-bottom:1px solid var(--border);">
+              <strong>${formatShortDate(e.date)} · ${OTHER_DOMAIN_LABELS[e.domain] || e.domain}</strong>
+              <span class="badge ${e.consistency === 'Exemplary' ? 'badge-award' : e.consistency === 'Not consistently' ? 'badge-amber' : 'badge-coaching'}" style="margin-left:6px;">${e.consistency}</span>
+              <p class="small" style="margin:6px 0 0; color:var(--text);">${escapeHtml(e.note)}</p>
+            </div>`;
+        }
+        if (e.type === 'award') {
+          return `
+            <div style="padding:10px 0; border-bottom:1px solid var(--border);">
+              <strong>${formatShortDate(e.date)} · ⭐ Professionalism Award Moment</strong>
+              <span class="badge badge-award" style="margin-left:6px;">${e.category}</span>
+              <p class="small" style="margin:6px 0 0; color:var(--text);">${escapeHtml(e.note)}</p>
+            </div>`;
+        }
+        if (e.type === 'cohort') {
+          return `
+            <div style="padding:10px 0; border-bottom:1px solid var(--border);">
+              <strong>${formatShortDate(e.date)} · Cohort Patient Touchpoint (Q31)</strong>
+              <p class="small" style="margin:6px 0 0; color:var(--text);">${escapeHtml(e.note)}</p>
+            </div>`;
+        }
+        if (e.type === 'exposure') {
+          return `
+            <div style="padding:10px 0; border-bottom:1px solid var(--border);">
+              <strong>${formatShortDate(e.date)} · Condition Exposure</strong>
+              <div class="tag-list">${(e.tags || []).map(t => `<span class="tag-chip">${escapeHtml(t)}</span>`).join('')}</div>
+            </div>`;
+        }
+        if (e.type === 'teaching_case_assigned') {
+          return `
+            <div style="padding:10px 0; border-bottom:1px solid var(--border);">
+              <strong>${formatShortDate(e.date)} · Teaching Case Prompt</strong>
+              <span class="badge" style="margin-left:6px;">${e.resolved ? 'Reviewed' : 'Open for next clinic'}</span>
+              <p class="small" style="margin:4px 0 0;">${escapeHtml(e.prompt)}</p>
+            </div>`;
+        }
+        return '';
+      }).join('');
+    }
+
+    // =========================================================================
+    // 7. RENDERING: YEAR PATH VIEW
+    // =========================================================================
+    function renderYearPath() {
+      const container = document.getElementById('yearPathList');
+      const obsAll = state.entries.filter(e => e.type === 'observation').sort((a, b) => a.date.localeCompare(b.date));
+
+      container.innerHTML = Object.values(CORE_SKILLS).map(skill => {
+        const skillObs = obsAll.filter(e => e.skillId === skill.id);
+        const substantive = skillObs.filter(e => e.supportLevel && e.supportLevel !== 'unknown');
+
+        // Build progression strip
+        let stripHtml = '';
+        if (skill.id === 'physical_exam') {
+          const planObs = substantive.filter(e => e.modality === 'exam_plan');
+          const handsOn = substantive.filter(e => e.modality === 'hands_on');
+          const planTrail = planObs.length
+            ? planObs.map(e => e.answers?.q1 === 'before_cue' ? 'Before a cue' : e.answers?.q1 === 'after_cue' ? 'After a cue' : 'Preceptor chose').join(' → ')
+            : 'No verbal exam planning logged yet';
+          const perfTrail = handsOn.length
+            ? handsOn.map(e => SUPPORT_LEVEL_LABELS[e.supportLevel]).join(' → ')
+            : 'No hands-on exam opportunity logged';
+          stripHtml = `
+            <div><strong>Exam selection (verbal):</strong> ${planTrail}</div>
+            <div><strong>Exam performance (hands-on):</strong> ${perfTrail}</div>
+            <div class="small" style="margin-top:4px;"><strong>Next coaching target:</strong> ${skill.coachingQuestion}</div>`;
+        } else {
+          const trail = substantive.length
+            ? substantive.map(e => `${formatShortDate(e.date)}: ${shortSupport(e.supportLevel)}${e.modality === 'case_exercise' ? ' (Case Exercise)' : ''}`).join(' → ')
+            : 'No substantive observation logged yet';
+          stripHtml = `
+            <div><strong>Observed progression:</strong> ${trail}</div>
+            <div class="small" style="margin-top:4px;"><strong>Next coaching target:</strong> ${skill.coachingQuestion}</div>`;
+        }
+
+        return `
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="eyebrow">${skill.name} · OASIS ${skill.oasisQ}</div>
+                <h2 style="margin-top:2px;">${skill.name}</h2>
+              </div>
+              <span class="badge badge-evidence">${substantive.length} substantive record${substantive.length === 1 ? '' : 's'}</span>
+            </div>
+
+            <div class="progression-strip">${stripHtml}</div>
+
+            <div class="track-grid">
+              <div class="track-box">
+                <div class="badge badge-benchmark" style="margin-bottom:6px;">School Benchmark · February</div>
+                <p style="margin:0;">${skill.febAnchor}</p>
+                <div class="small" style="margin-top:6px;">${skill.citation}</div>
+              </div>
+              <div class="track-box">
+                <div class="badge badge-benchmark" style="margin-bottom:6px;">School Benchmark · August</div>
+                <p style="margin:0;">${skill.augAnchor}</p>
+                <div class="small" style="margin-top:6px;">${skill.citation}</div>
+              </div>
+            </div>
+
+            ${skillObs.length ? `
+              <details style="margin-top:12px;">
+                <summary class="small" style="cursor:pointer; font-weight:600; color:var(--accent);">View ${skillObs.length} dated record(s)</summary>
+                <ul class="citation-list">
+                  ${skillObs.map(e => `
+                    <li>
+                      <strong>${formatShortDate(e.date)}</strong> (${skill.modalities.find(m => m.id === e.modality)?.label || e.modality} · ${e.complexity || 'Common'}):
+                      ${e.detail ? escapeHtml(e.detail) : escapeHtml(e.draft || 'Neutral observation status logged.')}
+                    </li>`).join('')}
+                </ul>
+              </details>` : ''}
+          </div>`;
+      }).join('');
+
+      // Other Domains Summary
+      const otherCounts = {};
+      state.entries.filter(e => e.type === 'other_domain').forEach(e => {
+        otherCounts[e.domain] = (otherCounts[e.domain] || 0) + 1;
+      });
+      const awardCount = state.entries.filter(e => e.type === 'award').length;
+      const cohortCount = state.entries.filter(e => e.type === 'cohort').length;
+
+      let otherHtml = Object.entries(OTHER_DOMAIN_LABELS).map(([k, label]) => {
+        const c = otherCounts[k] || 0;
+        if (k === 'technical' && state.config.setting === 'Telemedicine-Primary' && c === 0) {
+          return `<span class="tag-chip">Technical Skills: Not expected in Telemedicine</span>`;
+        }
+        return `<span class="tag-chip">${label.split(' (')[0]}: ${c} logged</span>`;
+      }).join('');
+      otherHtml += `<span class="tag-chip">⭐ Award Moments: ${awardCount}</span>`;
+      otherHtml += `<span class="tag-chip">Cohort Touchpoints: ${cohortCount}</span>`;
+      document.getElementById('otherDomainsSummary').innerHTML = otherHtml;
+    }
+
+    function shortSupport(lvl) {
+      if (lvl === 'minimal') return 'Minimal input';
+      if (lvl === 'substantial') return 'Substantial input';
+      if (lvl === 'together') return 'With prompting';
+      if (lvl === 'modeled') return 'Observed preceptor';
+      return 'Not judged';
+    }
+
+    // =========================================================================
+    // 8. RENDERING: QUARTER REVIEW & OASIS NARRATIVE ASSEMBLER
+    // =========================================================================
+    function getFilteredReviewEntries() {
+      const preset = document.getElementById('reviewPreset').value;
+      let start = '0000-01-01';
+      let end = '9999-12-31';
+      if (preset === 'midyear') {
+        start = state.config.startDate;
+        end = state.config.febDate;
+      } else if (preset === 'spring') {
+        start = state.config.febDate;
+        end = state.config.augDate;
+      } else if (preset === 'q1') {
+        start = state.config.startDate;
+        end = '2026-12-31';
+      } else if (preset === 'custom') {
+        start = document.getElementById('reviewStart').value || '0000-01-01';
+        end = document.getElementById('reviewEnd').value || '9999-12-31';
+      }
+      return state.entries
+        .filter(e => e.date >= start && e.date <= end)
+        .sort((a, b) => a.date.localeCompare(b.date));
+    }
+
+    function renderQuarterReview() {
+      const entries = getFilteredReviewEntries();
+      const formType = document.getElementById('reviewFormType').value;
+      const obs = entries.filter(e => e.type === 'observation');
+      const other = entries.filter(e => e.type === 'other_domain');
+      const awards = entries.filter(e => e.type === 'award');
+      const cohort = entries.filter(e => e.type === 'cohort');
+      const exposures = entries.filter(e => e.type === 'exposure');
+
+      // 1. Snapshot Card (Strength, Meaningful Change, Next Goal)
+      const strengthObs = obs.find(e => e.supportLevel === 'minimal') || other.find(e => e.consistency === 'Exemplary');
+      let changeText = 'Not enough comparable dated observations on the same skill yet to describe a longitudinal shift.';
+      for (const sid of Object.keys(CORE_SKILLS)) {
+        const sub = obs.filter(e => e.skillId === sid && e.supportLevel !== 'unknown');
+        if (sub.length >= 2) {
+          const first = sub[0];
+          const last = sub[sub.length - 1];
+          if (first.supportLevel !== last.supportLevel) {
+            changeText = `${CORE_SKILLS[sid].name}: progressed from ${shortSupport(first.supportLevel).toLowerCase()} (${formatShortDate(first.date)}) to ${shortSupport(last.supportLevel).toLowerCase()} (${formatShortDate(last.date)}).`;
+            break;
+          }
+        }
+      }
+      const rec = getRecommendedSkill();
+      document.getElementById('reviewSnapshotSlot').innerHTML = `
+        <div class="card-soft">
+          <div class="eyebrow-muted">Evidence Snapshot (${entries.length} records in window)</div>
+          <div style="display:grid; gap:8px; margin-top:8px; font-size:0.9rem;">
+            <div><strong>Strength supported by evidence:</strong> ${strengthObs ? (strengthObs.skillId ? `${CORE_SKILLS[strengthObs.skillId].name} (${formatShortDate(strengthObs.date)} — independent with minimal input)` : `${OTHER_DOMAIN_LABELS[strengthObs.domain]} (${formatShortDate(strengthObs.date)} — Exemplary)`) : 'Continue logging observations to establish a clear strength.'}</div>
+            <div><strong>Meaningful change observed:</strong> ${changeText}</div>
+            <div><strong>Suggested next goal:</strong> ${CORE_SKILLS[rec.skillId].name} — ${CORE_SKILLS[rec.skillId].coachingQuestion}</div>
+          </div>
+        </div>`;
+
+      // 2. Grouped OASIS Blocks
+      const sections = [];
+
+      // Block 1: Q5–Q9 History & Physical Exam
+      sections.push(buildCoreOasisBlock({
+        title: 'History & Physical Exam',
+        oasisRef: 'OASIS Q5–Q8 (Ratings) · Q9 (Narrative Box)',
+        skillIds: ['history', 'physical_exam'],
+        obs
+      }));
+
+      // Block 2: Q10–Q14 Differential Diagnosis & Management Plan
+      sections.push(buildCoreOasisBlock({
+        title: 'Differential Diagnosis & Management Plan',
+        oasisRef: 'OASIS Q10–Q13 (Ratings) · Q14 (Narrative Box)',
+        skillIds: ['differential', 'management'],
+        obs
+      }));
+
+      // Block 3: Q15–Q19 Written Documentation & Oral Presentation
+      sections.push(buildCoreOasisBlock({
+        title: 'Written Documentation & Oral Presentation',
+        oasisRef: 'OASIS Q15–Q18 (Ratings) · Q19 (Narrative Box)',
+        skillIds: ['documentation', 'oral_presentation'],
+        obs
+      }));
+
+      if (formType === 'comprehensive') {
+        // Block 4: Q20–Q22 Technical Skills & Urgent/Emergent Care
+        const techObs = other.filter(e => e.domain === 'technical');
+        const urgObs = other.filter(e => e.domain === 'urgent');
+        const q22Sentences = [];
+        if (techObs.length === 0) {
+          q22Sentences.push(state.config.setting === 'Telemedicine-Primary'
+            ? 'In our telemedicine-primary clinic setting, I did not have direct opportunities to observe hands-on technical skills (select "Insufficient contact to judge" for Q20).'
+            : 'No technical skills observations were logged during this window (consider "Insufficient contact to judge" for Q20).');
+        } else {
+          techObs.forEach(e => q22Sentences.push(`On ${formatShortDate(e.date)}, ${e.note}`));
+        }
+        if (urgObs.length === 0) {
+          q22Sentences.push('No urgent or emergent clinical escalations were logged during this window (consider "Insufficient contact to judge" for Q21 unless observed outside logged encounters).');
+        } else {
+          urgObs.forEach(e => q22Sentences.push(`On ${formatShortDate(e.date)} (Urgent/Emergent Care - ${e.consistency}), ${e.note}`));
+        }
+
+        sections.push(`
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="eyebrow">OASIS Q20–Q21 · Q22 NARRATIVE BOX</div>
+                <h2>Technical Skills &amp; Urgent/Emergent Care</h2>
+              </div>
+              <button class="btn btn-sm" onclick="copyText('nar-q22')">Copy Q22</button>
+            </div>
+            <div class="narrative-box" id="nar-q22">${escapeHtml(q22Sentences.join(' '))}</div>
+          </div>`);
+
+        // Block 5: Q23–Q31 Other Clinical Domains & Cohort Engagement
+        const nonCoreOther = other.filter(e => e.domain !== 'technical' && e.domain !== 'urgent');
+        sections.push(`
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="eyebrow">OASIS Q23–Q31</div>
+                <h2>Other Clinical Domains &amp; Cohort Engagement</h2>
+              </div>
+            </div>
+            ${nonCoreOther.length ? nonCoreOther.map(e => `
+              <div style="padding:8px 0; border-bottom:1px solid var(--border); font-size:0.88rem;">
+                <strong>${OTHER_DOMAIN_LABELS[e.domain]}</strong> ·
+                <span class="badge ${e.consistency === 'Exemplary' ? 'badge-award' : e.consistency === 'Not consistently' ? 'badge-amber' : 'badge-coaching'}">${e.consistency}</span>
+                <span class="small" style="margin-left:6px;">${formatShortDate(e.date)}</span>
+                <p style="margin:4px 0 0;">${escapeHtml(e.note)}</p>
+              </div>`).join('') : '<p class="small">No standalone observations logged for Q23–Q30 in this window. Use "+ Something else stood out" on the Today screen to capture quick examples.</p>'}
+            <div style="margin-top:12px;">
+              <strong>Patient Cohort Engagement (Q31):</strong>
+              ${cohort.length ? `<ul class="citation-list">${cohort.map(c => `<li><strong>${formatShortDate(c.date)}:</strong> ${escapeHtml(c.note)}</li>`).join('')}</ul>` : '<p class="small" style="margin-top:4px;">No outside-clinic cohort touchpoints logged in this window.</p>'}
+            </div>
+          </div>`);
+
+        // Block 6: Q40 Next Level, Q41-Q42 Checks, Q43-Q44 Professionalism Award
+        const discussedCount = obs.filter(e => e.discussed).length;
+        const concernCount = entries.filter(e => e.concernFlag).length;
+        const q40Text = `To move to the next level, the student should focus on ${CORE_SKILLS[rec.skillId].name.toLowerCase()}—specifically: ${CORE_SKILLS[rec.skillId].coachingQuestion.toLowerCase().replace('?', '')}—and continue building independence across both common and more complex adult internal medicine encounters.`;
+        const q44Text = awards.length
+          ? awards.map(a => `[${a.category} · ${formatShortDate(a.date)}] ${a.note}`).join('\n\n')
+          : 'No Professionalism Excellence Award moments logged in this window.';
+
+        sections.push(`
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="eyebrow">OASIS Q40–Q44</div>
+                <h2>Next-Level Growth, Final Checks &amp; Award Nomination</h2>
+              </div>
+              <button class="btn btn-sm" onclick="copyText('nar-q40')">Copy Q40</button>
+            </div>
+            <label class="field-label">Q40 · What the student needs to do to move to the next level</label>
+            <div class="narrative-box" id="nar-q40">${escapeHtml(q40Text)}</div>
+
+            <div class="supervision-strip" style="margin-top:12px;">
+              <strong>Q41 (Performance Concerns):</strong> ${concernCount > 0 ? `${concernCount} concern flag(s) logged — review before submitting.` : 'No concern flags logged.'}<br>
+              <strong>Q42 (Performance Discussed):</strong> ${discussedCount} of ${obs.length} core observations explicitly marked as discussed with the student.
+            </div>
+
+            <div style="margin-top:14px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <label class="field-label" style="margin:0;">Q43–Q44 · Standalone Professionalism Excellence Award Draft</label>
+                ${awards.length ? '<button class="btn btn-sm" onclick="copyText(\'nar-q44\')">Copy Q44</button>' : ''}
+              </div>
+              <div class="narrative-box" id="nar-q44">${escapeHtml(q44Text)}</div>
+              <div class="small" style="margin-top:4px;">Standalone text ready for Q44 (never write "see above").</div>
+            </div>
+          </div>`);
+      }
+
+      document.getElementById('reviewSectionsSlot').innerHTML = sections.join('');
+
+      // 3. Separate Condition Exposure Panel
+      const tagCounts = {};
+      exposures.forEach(e => {
+        (e.tags || []).forEach(t => { tagCounts[t] = (tagCounts[t] || 0) + 1; });
+      });
+      const expEntries = Object.entries(tagCounts).sort((a, b) => b[1] - a[1]);
+      if (!expEntries.length) {
+        document.getElementById('reviewExposureBody').innerHTML = '<p class="small">No condition exposure tags logged in this date window.</p>';
+      } else {
+        const mgmtCount = obs.filter(e => e.skillId === 'management' && e.supportLevel !== 'unknown').length;
+        const topCond = expEntries[0];
+        const suggestion = mgmtCount === 0
+          ? `${topCond[0]} was logged in ${topCond[1]} clinic week(s); no student-led management discussion has been logged yet.`
+          : `${topCond[0]} was logged in ${topCond[1]} clinic week(s).`;
+        document.getElementById('reviewExposureBody').innerHTML = `
+          <div class="tag-list" style="margin-bottom:10px;">
+            ${expEntries.map(([t, c]) => `<span class="tag-chip">${escapeHtml(t)} · ${c} week${c > 1 ? 's' : ''}</span>`).join('')}
+          </div>
+          <p class="small"><strong>Teaching opportunity cue:</strong> ${escapeHtml(suggestion)} <em>(Exposure tags indicate topics logged, never learner competence or patient counts.)</em></p>
+        `;
+      }
+    }
+
+    function buildCoreOasisBlock({ title, oasisRef, skillIds, obs }) {
+      const relevant = obs.filter(e => skillIds.includes(e.skillId));
+      const substantive = relevant.filter(e => e.supportLevel && e.supportLevel !== 'unknown');
+
+      // Supervision Evidence Strip (Common vs Complex)
+      const stripLines = skillIds.map(sid => {
+        const sk = CORE_SKILLS[sid];
+        const common = substantive.filter(e => e.skillId === sid && (e.complexity || 'Common') === 'Common');
+        const complex = substantive.filter(e => e.skillId === sid && e.complexity === 'Complex');
+        const commonStr = common.length
+          ? common.map(e => `${shortSupport(e.supportLevel)} (${formatShortDate(e.date)})`).join(' → ')
+          : 'No observations logged';
+        const complexStr = complex.length
+          ? ` · Complex: ${complex.map(e => `${shortSupport(e.supportLevel)} (${formatShortDate(e.date)})`).join(' → ')}`
+          : '';
+        return `<strong>${sk.name} (Common):</strong> ${commonStr}${complexStr}`;
+      }).join('<br>');
+
+      // Conservative Third-Person Eye-Witness Narrative
+      const paragraphs = [];
+      skillIds.forEach(sid => {
+        const sk = CORE_SKILLS[sid];
+        const sObs = substantive.filter(e => e.skillId === sid);
+        if (!sObs.length) {
+          paragraphs.push(`${sk.name}: No substantive direct observations were logged in this window.`);
+          return;
+        }
+        const sentences = sObs.map(e => {
+          const modLabel = sk.modalities.find(m => m.id === e.modality)?.label || e.modality;
+          const comp = e.complexity === 'Complex' ? 'complex ' : 'common ';
+          if (sid === 'physical_exam' && e.modality === 'exam_plan') {
+            const cue = e.answers?.q1 === 'before_cue' ? 'proposed a focused exam component before prompting' : e.answers?.q1 === 'after_cue' ? 'chose a focused exam component after prompting' : 'discussed the exam component I suggested';
+            const rat = e.answers?.q2 === 'without_cue' ? ' and explained its purpose without another cue' : e.answers?.q2 === 'after_prompt' ? ' and explained its purpose after a brief prompt' : '';
+            return `On ${formatShortDate(e.date)} (verbal exam plan, ${comp}concern), the student ${cue}${rat}.${e.detail ? ' ' + e.detail : ''}`;
+          }
+          const base = `On ${formatShortDate(e.date)} (${modLabel.toLowerCase()}, ${comp}concern), the student demonstrated ${sk.name.toLowerCase()} skills with ${shortSupport(e.supportLevel).toLowerCase()}.`;
+          return e.detail ? `${base} ${e.detail}` : base;
+        });
+
+        if (sid === 'physical_exam' && !sObs.some(e => e.modality === 'hands_on')) {
+          sentences.push('These observations reflect telemedicine exam planning/video components; I did not directly observe hands-on physical exam technique.');
+        }
+        if (sid === 'documentation' && sObs.every(e => e.modality === 'case_exercise')) {
+          sentences.push('Note: Written documentation observations above were from teaching-case exercises rather than live chart notes.');
+        }
+        paragraphs.push(sentences.join(' '));
+      });
+
+      const narrativeText = paragraphs.join('\n\n');
+      const wordCount = narrativeText.trim().split(/\s+/).filter(Boolean).length;
+      const boxId = `nar-${skillIds.join('-')}`;
+
+      return `
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="eyebrow">${oasisRef}</div>
+              <h2>${title}</h2>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <span class="small">${wordCount} words</span>
+              <button class="btn btn-sm" onclick="copyText('${boxId}')">Copy narrative</button>
+            </div>
+          </div>
+
+          <div class="supervision-strip">
+            ${stripLines}
+            <div class="small" style="margin-top:4px; color:#4b6270;">Preceptor selects final OASIS supervision rating.</div>
+          </div>
+
+          <div class="narrative-box" id="${boxId}">${escapeHtml(narrativeText)}</div>
+
+          ${relevant.length ? `
+            <details style="margin-top:10px;">
+              <summary class="small" style="cursor:pointer; font-weight:600; color:var(--accent);">Traceable source records (${relevant.length})</summary>
+              <ul class="citation-list">
+                ${relevant.map(e => `
+                  <li>
+                    <strong>${formatShortDate(e.date)} · ${CORE_SKILLS[e.skillId].name}</strong>
+                    (${CORE_SKILLS[e.skillId].modalities.find(m => m.id === e.modality)?.label || e.modality} · ${e.complexity || 'Common'}) —
+                    ${escapeHtml(e.detail || e.draft || 'No opportunity / Did not observe')}
+                  </li>`).join('')}
+              </ul>
+            </details>` : ''}
+        </div>`;
+    }
+
+    // =========================================================================
+    // 9. PERSISTENCE LAYER (CLOUDFLARE WORKER API + STRICT SAVE SAFETY)
+    // =========================================================================
+    async function persistEntry(entry) {
+      entry.id = entry.id || `ent-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      entry.idempotencyKey = entry.id;
+      entry.studentId = state.config.studentId;
+      entry.createdAt = new Date().toISOString();
+
+      // Cloud Sync Mode (Strict: never silently falls back on failure!)
+      if (state.config.apiUrl) {
+        const res = await fetch(`${state.config.apiUrl.replace(/\/$/, '')}/api/entries`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${state.config.token}`
+          },
+          body: JSON.stringify(entry)
+        });
+        if (!res.ok) {
+          throw new Error(`Server returned HTTP ${res.status}. Entry was NOT saved; your draft is preserved.`);
+        }
+        state.entries.push(entry);
+        showToast('Saved to Cloud');
+        return true;
+      }
+
+      // In-Memory Demo Mode
+      state.entries.push(entry);
+      showToast('Saved (Demo Mode)');
+      return true;
+    }
+
+    async function loadFromCloud() {
+      const statusEl = document.getElementById('cloudStatusMsg');
+      if (!state.config.apiUrl) {
+        document.getElementById('connectionPill').textContent = 'Demo Mode · Fictional Data';
+        document.getElementById('connectionPill').classList.remove('cloud');
+        return;
+      }
+      statusEl.textContent = 'Connecting to Cloudflare Worker...';
+      try {
+        const res = await fetch(`${state.config.apiUrl.replace(/\/$/, '')}/api/entries`, {
+          headers: { 'Authorization': `Bearer ${state.config.token}` }
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status} (check token and Worker CORS)`);
+        const data = await res.json();
+        state.entries = Array.isArray(data.entries) ? data.entries : (Array.isArray(data) ? data : []);
+        document.getElementById('connectionPill').textContent = 'Cloud Synced';
+        document.getElementById('connectionPill').classList.add('cloud');
+        statusEl.textContent = `Connected! Loaded ${state.entries.length} record(s).`;
+        renderAll();
+      } catch (err) {
+        statusEl.textContent = `Connection failed: ${err.message}`;
+        document.getElementById('connectionPill').textContent = 'Cloud Error';
+        document.getElementById('connectionPill').classList.remove('cloud');
+      }
+    }
+
+    // =========================================================================
+    // 10. EVENT HANDLERS & INTERACTIONS
+    // =========================================================================
+    window.selectFocusSkill = function(skillId) {
+      state.activeSkillId = skillId;
+      resetFormState();
+      toggleSwapPicker(false);
+      renderToday();
+    };
+
+    window.setFormField = function(field, value) {
+      if (field === 'modality') {
+        state.form.modality = value;
+        state.form.q1 = null;
+        state.form.q2 = null;
+      } else if (field === 'q1') {
+        state.form.q1 = value;
+        state.form.q2 = null;
+      } else {
+        state.form[field] = value;
+      }
+      renderBranchingSteps();
+    };
+
+    window.saveNeutralStatus = async function() {
+      try {
+        await persistEntry({
+          type: 'observation',
+          date: state.clinicDate,
+          skillId: state.activeSkillId,
+          modality: state.form.modality,
+          complexity: state.form.complexity,
+          supportLevel: 'unknown',
+          answers: {},
+          detail: '',
+          draft: '',
+          discussed: false,
+          concernFlag: false
+        });
+        resetFormState();
+        renderAll();
+      } catch (err) {
+        alert(err.message);
+      }
+    };
+
+    window.quickAddExposure = function(tag) {
+      const inp = document.getElementById('exposureInput');
+      const current = inp.value.split(',').map(s => s.trim()).filter(Boolean);
+      if (!current.includes(tag)) current.push(tag);
+      inp.value = current.join(', ');
+    };
+
+    window.resolveTeachingCase = async function(entryId, consistency, note) {
+      const target = state.entries.find(e => e.id === entryId);
+      if (target) target.resolved = true;
+      if (consistency && note) {
+        try {
+          await persistEntry({
+            type: 'other_domain',
+            date: state.clinicDate,
+            domain: 'sdl',
+            consistency,
+            note,
+            discussed: false,
+            concernFlag: false
+          });
+        } catch (err) {
+          alert(err.message);
+          return;
+        }
+      }
+      renderAll();
+    };
+
+    window.copyText = function(elementId) {
+      const txt = document.getElementById(elementId)?.textContent || '';
+      navigator.clipboard?.writeText(txt).then(() => showToast('Copied to clipboard'));
+    };
+
+    window.copyBriefAssessment = function(entryId) {
+      const e = state.entries.find(x => x.id === entryId);
+      if (!e) return;
+      const sk = CORE_SKILLS[e.skillId];
+      const txt = `${sk.name} (${formatShortDate(e.date)} · ${e.complexity || 'Common'}): ${e.detail ? e.detail + ' ' : ''}${e.draft}`;
+      navigator.clipboard?.writeText(txt).then(() => showToast('Brief Assessment summary copied'));
+    };
+
+    function toggleSwapPicker(show) {
+      document.getElementById('swapPicker').style.display = show ? 'block' : 'none';
+    }
+
+    function resetFormState() {
+      state.form = {
+        open: false,
+        modality: null,
+        q1: null,
+        q2: null,
+        q3: null,
+        complexity: 'Common',
+        volSuitable: '2',
+        volObserved: '1',
+        draftEditedManually: false,
+        draftConflict: false,
+        lastGeneratedDraft: ''
+      };
+      document.getElementById('observationForm').style.display = 'none';
+      document.getElementById('focusIdleActions').style.display = 'flex';
+      document.getElementById('draftSection').style.display = 'none';
+      document.getElementById('specificDetailInput').value = '';
+      document.getElementById('detailInputWrap').style.display = 'none';
+      document.getElementById('discussedCheckbox').checked = false;
+      document.getElementById('concernCheckbox').checked = false;
+      document.getElementById('saveErrorBanner').style.display = 'none';
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function renderAll() {
+      renderToday();
+      renderYearPath();
+      renderQuarterReview();
+    }
+
+    // Wire Static UI Controls
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(`view-${btn.dataset.view}`).classList.add('active');
+        renderAll();
+      });
+    });
+
+    document.getElementById('clinicDateInput').addEventListener('change', e => {
+      if (e.target.value) {
+        state.clinicDate = e.target.value;
+        renderAll();
+      }
+    });
+
+    document.getElementById('startObserveBtn').addEventListener('click', () => {
+      state.form.open = true;
+      toggleSwapPicker(false);
+      document.getElementById('focusIdleActions').style.display = 'none';
+      document.getElementById('observationForm').style.display = 'block';
+      renderBranchingSteps();
+    });
+
+    document.getElementById('cancelObserveBtn').addEventListener('click', resetFormState);
+
+    document.getElementById('swapCardBtn').addEventListener('click', () => {
+      const picker = document.getElementById('swapPicker');
+      toggleSwapPicker(picker.style.display === 'none');
+    });
+
+    document.getElementById('somethingElseBtn').addEventListener('click', () => openModal('otherModal'));
+    document.getElementById('openSettingsBtn').addEventListener('click', () => {
+      document.getElementById('cfgStudentId').value = state.config.studentId;
+      document.getElementById('cfgSetting').value = state.config.setting;
+      document.getElementById('cfgStartDate').value = state.config.startDate;
+      document.getElementById('cfgFebDate').value = state.config.febDate;
+      document.getElementById('cfgAugDate').value = state.config.augDate;
+      document.getElementById('cfgApiUrl').value = state.config.apiUrl;
+      document.getElementById('cfgToken').value = state.config.token;
+      openModal('settingsModal');
+    });
+
+    document.querySelectorAll('[data-close-modal]').forEach(btn => {
+      btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+    });
+
+    document.getElementById('feedbackDraftInput').addEventListener('input', () => {
+      state.form.draftEditedManually = true;
+    });
+
+    document.getElementById('regenDraftBtn').addEventListener('click', () => {
+      document.getElementById('feedbackDraftInput').value = state.form.lastGeneratedDraft;
+      state.form.draftEditedManually = false;
+      state.form.draftConflict = false;
+      document.getElementById('draftConflictBanner').style.display = 'none';
+    });
+
+    document.getElementById('keepEditBtn').addEventListener('click', () => {
+      state.form.draftConflict = false;
+      document.getElementById('draftConflictBanner').style.display = 'none';
+    });
+
+    document.getElementById('toggleDetailBtn').addEventListener('click', () => {
+      const w = document.getElementById('detailInputWrap');
+      w.style.display = w.style.display === 'none' ? 'block' : 'none';
+    });
+
+    document.getElementById('saveObservationBtn').addEventListener('click', async () => {
+      const errBanner = document.getElementById('saveErrorBanner');
+      errBanner.style.display = 'none';
+      const f = state.form;
+      const entry = {
+        type: 'observation',
+        date: state.clinicDate,
+        skillId: state.activeSkillId,
+        modality: f.modality,
+        complexity: f.complexity,
+        supportLevel: deriveSupportLevel(state.activeSkillId, f),
+        answers: { q1: f.q1, q2: f.q2, volSuitable: f.volSuitable, volObserved: f.volObserved },
+        detail: document.getElementById('specificDetailInput').value.trim(),
+        draft: document.getElementById('feedbackDraftInput').value.trim(),
+        discussed: document.getElementById('discussedCheckbox').checked,
+        concernFlag: document.getElementById('concernCheckbox').checked
+      };
+      try {
+        await persistEntry(entry);
+        resetFormState();
+        state.activeSkillId = null; // Allow recommendation engine to re-evaluate
+        renderAll();
+      } catch (err) {
+        errBanner.textContent = err.message;
+        errBanner.style.display = 'block';
+      }
+    });
+
+    // Teaching Case & Exposure Actions
+    document.getElementById('copyCasePromptBtn').addEventListener('click', () => {
+      const txt = document.getElementById('suggestedCasePrompt').textContent;
+      navigator.clipboard?.writeText(txt).then(() => showToast('Teaching case prompt copied'));
+    });
+
+    document.getElementById('assignCasePromptBtn').addEventListener('click', async () => {
+      const prompt = document.getElementById('suggestedCasePrompt').textContent;
+      try {
+        await persistEntry({
+          type: 'teaching_case_assigned',
+          date: state.clinicDate,
+          skillId: state.activeSkillId,
+          prompt,
+          resolved: false
+        });
+        renderAll();
+      } catch (err) { alert(err.message); }
+    });
+
+    document.getElementById('saveExposureBtn').addEventListener('click', async () => {
+      const raw = document.getElementById('exposureInput').value;
+      const tags = raw.split(',').map(s => s.trim()).filter(Boolean);
+      if (!tags.length) return;
+      try {
+        await persistEntry({ type: 'exposure', date: state.clinicDate, tags });
+        document.getElementById('exposureInput').value = '';
+        renderAll();
+      } catch (err) { alert(err.message); }
+    });
+
+    // Other Modal Tabs & Saves
+    document.querySelectorAll('[data-other-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-other-tab]').forEach(b => b.classList.remove('btn-primary'));
+        btn.classList.add('btn-primary');
+        const t = btn.dataset.otherTab;
+        document.getElementById('otherTabDomain').style.display = t === 'domain' ? 'block' : 'none';
+        document.getElementById('otherTabAward').style.display = t === 'award' ? 'block' : 'none';
+        document.getElementById('otherTabCohort').style.display = t === 'cohort' ? 'block' : 'none';
+      });
+    });
+
+    document.querySelectorAll('#otherConsistencyChips .choice-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#otherConsistencyChips .choice-chip').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        state.otherModal.consistency = btn.dataset.val;
+      });
+    });
+
+    document.querySelectorAll('#awardCategoryChips .choice-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#awardCategoryChips .choice-chip').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        state.otherModal.awardCategory = btn.dataset.val;
+      });
+    });
+
+    document.getElementById('saveOtherDomainBtn').addEventListener('click', async () => {
+      const note = document.getElementById('otherDomainNote').value.trim();
+      if (!note) { alert('Please add a brief verb-based observation.'); return; }
+      try {
+        await persistEntry({
+          type: 'other_domain',
+          date: state.clinicDate,
+          domain: document.getElementById('otherDomainSelect').value,
+          consistency: state.otherModal.consistency,
+          note,
+          discussed: document.getElementById('otherDiscussedCheck').checked,
+          concernFlag: document.getElementById('otherConcernCheck').checked
+        });
+        document.getElementById('otherDomainNote').value = '';
+        document.getElementById('otherDiscussedCheck').checked = false;
+        document.getElementById('otherConcernCheck').checked = false;
+        closeModal('otherModal');
+        renderAll();
+      } catch (err) { alert(err.message); }
+    });
+
+    document.getElementById('saveAwardBtn').addEventListener('click', async () => {
+      const note = document.getElementById('awardNote').value.trim();
+      if (!note) { alert('Please describe the specific professionalism moment.'); return; }
+      try {
+        await persistEntry({
+          type: 'award',
+          date: state.clinicDate,
+          category: state.otherModal.awardCategory,
+          note
+        });
+        document.getElementById('awardNote').value = '';
+        closeModal('otherModal');
+        renderAll();
+      } catch (err) { alert(err.message); }
+    });
+
+    document.getElementById('saveCohortBtn').addEventListener('click', async () => {
+      const note = document.getElementById('cohortNote').value.trim();
+      if (!note) { alert('Please note the cohort follow-up.'); return; }
+      try {
+        await persistEntry({ type: 'cohort', date: state.clinicDate, note });
+        document.getElementById('cohortNote').value = '';
+        closeModal('otherModal');
+        renderAll();
+      } catch (err) { alert(err.message); }
+    });
+
+    // Quarter Review Filters
+    document.getElementById('reviewPreset').addEventListener('change', e => {
+      const isCustom = e.target.value === 'custom';
+      document.getElementById('customStartWrap').style.display = isCustom ? 'block' : 'none';
+      document.getElementById('customEndWrap').style.display = isCustom ? 'block' : 'none';
+      renderQuarterReview();
+    });
+    document.getElementById('reviewFormType').addEventListener('change', renderQuarterReview);
+    document.getElementById('reviewStart').addEventListener('change', renderQuarterReview);
+    document.getElementById('reviewEnd').addEventListener('change', renderQuarterReview);
+
+    // Settings Actions
+    document.getElementById('saveSettingsBtn').addEventListener('click', async () => {
+      state.config.studentId = document.getElementById('cfgStudentId').value.trim() || 'LIC-2026-A';
+      state.config.setting = document.getElementById('cfgSetting').value;
+      state.config.startDate = document.getElementById('cfgStartDate').value || '2026-09-01';
+      state.config.febDate = document.getElementById('cfgFebDate').value || '2027-02-15';
+      state.config.augDate = document.getElementById('cfgAugDate').value || '2027-08-15';
+      state.config.apiUrl = document.getElementById('cfgApiUrl').value.trim();
+      state.config.token = document.getElementById('cfgToken').value;
+      await loadFromCloud();
+      renderAll();
+      if (!state.config.apiUrl) closeModal('settingsModal');
+    });
+
+    document.getElementById('clearDemoBtn').addEventListener('click', () => {
+      state.entries = [];
+      state.activeSkillId = null;
+      resetFormState();
+      renderAll();
+      closeModal('settingsModal');
+      showToast('Cleared to blank workspace');
+    });
+
+    document.getElementById('reloadDemoBtn').addEventListener('click', () => {
+      state.entries = createDemoEntries();
+      state.activeSkillId = null;
+      resetFormState();
+      renderAll();
+      closeModal('settingsModal');
+      showToast('Fictional demo data loaded');
+    });
+
+    // Boot
+    state.entries = createDemoEntries();
+    renderAll();
+  </script>
+</body>
+</html>
