@@ -367,6 +367,131 @@
     }
     .btn-ghost:hover { background: var(--surface-muted); color: var(--text); }
 
+    /* Phase Focus Picker Grid */
+    .phase-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+    @media (max-width: 600px) {
+      .phase-picker-grid { grid-template-columns: 1fr; }
+    }
+    .skill-pick-card {
+      text-align: left;
+      font-family: var(--font);
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .skill-pick-card:hover {
+      border-color: var(--accent-border);
+      background: var(--surface-muted);
+    }
+    .skill-pick-card.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .skill-pick-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+    }
+    .skill-pick-name {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+    .skill-pick-desc {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.35;
+    }
+    .skill-pick-meta {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Preceptor Quarter Playbook (Teaches without overwhelming) */
+    .phase-brief {
+      background: linear-gradient(135deg, #f3f9f7 0%, #ffffff 100%);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .phase-brief-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    @media (max-width: 620px) {
+      .phase-brief-grid { grid-template-columns: 1fr; }
+    }
+    .phase-brief-item {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.87rem;
+    }
+    .phase-brief-item strong {
+      display: block;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .coach-script {
+      background: var(--accent-soft);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 10px 14px;
+      margin: 12px 0;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+    .coach-script strong {
+      color: var(--accent);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: block;
+      margin-bottom: 2px;
+    }
+    .benchmark-peek {
+      margin-top: 10px;
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+    }
+    .benchmark-peek summary {
+      cursor: pointer;
+      color: var(--accent);
+      font-weight: 600;
+      user-select: none;
+    }
+    .benchmark-peek-body {
+      margin-top: 8px;
+      padding: 10px 12px;
+      background: #eef4fa;
+      border: 1px solid #c7d9ec;
+      border-radius: var(--radius-sm);
+      color: #244b70;
+    }
+
     /* Focus Card Detail Grid */
     .focus-meta {
       display: grid;
@@ -661,6 +786,112 @@
       margin-bottom: 8px;
       font-size: 0.86rem;
     }
+
+    /* Before / After Clinic Segmented Mode Bar */
+    .session-mode-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 5px;
+      margin-bottom: 16px;
+    }
+    .mode-seg-btn {
+      font-family: var(--font);
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .mode-seg-btn strong {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+    .mode-seg-btn span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+    .mode-seg-btn.active {
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--accent-border);
+    }
+    .mode-seg-btn.active strong { color: var(--accent); }
+
+    /* Last Week's Takeaway Banner */
+    .takeaway-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow);
+    }
+
+    /* Quiet Blind Spot Reminder */
+    .blindspot-nudge {
+      background: #f5f7f6;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      margin-top: 10px;
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+    }
+
+    /* Post-Save Weekly Wrap-Up Bar */
+    .wrapup-card {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+
+    /* Inline One-Click Cloud Unlock Bar */
+    .unlock-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow);
+    }
+    .unlock-bar input {
+      flex: 1 1 160px;
+      padding: 7px 10px;
+      font-size: 0.84rem;
+    }
+    .btn-danger-ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--danger-text);
+    }
+    .btn-danger-ghost:hover { background: var(--danger-bg); }
+    .btn-danger {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-text);
+    }
   </style>
 </head>
 <body>
@@ -682,6 +913,15 @@
   </header>
 
   <main class="container">
+    <!-- Inline One-Click Cloud Unlock Bar (Supports browser password manager autofill) -->
+    <form id="cloudUnlockBar" class="unlock-bar" autocomplete="on" style="display:none;">
+      <span class="eyebrow-muted" style="white-space:nowrap;">Cloud Sync:</span>
+      <input type="url" id="unlockApiUrl" name="username" autocomplete="username" placeholder="Worker URL (https://...workers.dev)" aria-label="Worker URL" />
+      <input type="password" id="unlockToken" name="password" autocomplete="current-password" placeholder="Preceptor Token" aria-label="Preceptor Token" />
+      <button type="submit" class="btn btn-primary btn-sm">Unlock</button>
+      <button type="button" class="btn btn-sm btn-ghost" id="dismissUnlockBtn" title="Stay in Demo Mode">Demo</button>
+    </form>
+
     <!-- ==================== VIEW 1: TODAY ==================== -->
     <section id="view-today" class="view active">
       <!-- Timeline & Date Card -->
@@ -720,35 +960,70 @@
         </div>
       </div>
 
+      <!-- Calm 2-Step Clinic Toggle: Before Clinic vs. After Clinic -->
+      <div class="session-mode-bar" role="tablist" aria-label="Clinic workflow step">
+        <button type="button" class="mode-seg-btn active" id="modeBeforeBtn" role="tab" aria-selected="true">
+          <strong>Before Clinic</strong>
+          <span>15-sec glance · what to watch for</span>
+        </button>
+        <button type="button" class="mode-seg-btn" id="modeAfterBtn" role="tab" aria-selected="false">
+          <strong>After Clinic</strong>
+          <span>90-sec log · draft &amp; save feedback</span>
+        </button>
+      </div>
+
+      <!-- Last Week's Takeaway Banner -->
+      <div id="lastTakeawaySlot"></div>
+
+      <!-- Post-Save Weekly Wrap-Up Confirmation Bar -->
+      <div id="postSaveWrapupSlot"></div>
+
+      <!-- Date-Aware Preceptor Playbook (Shown in Before Clinic mode) -->
+      <div id="phaseBriefSlot"></div>
+
       <!-- Quiet Persistence / Red Flag Nudge (Rendered dynamically when triggered) -->
       <div id="persistenceNudgeSlot"></div>
 
       <!-- Last Week's Teaching Case Follow-Up Banner (Rendered dynamically if open) -->
       <div id="teachingCaseFollowupSlot"></div>
 
-      <!-- Main Today's Focus Card -->
+      <!-- Phase Focus Picker: Choose what fits today's clinic -->
+      <div class="card" id="phasePickerCard">
+        <div class="card-header" style="margin-bottom: 4px;">
+          <div>
+            <div class="eyebrow" id="pickerEyebrow">WHAT THEY'RE WORKING ON · BUILDING TOWARD FEBRUARY</div>
+            <h2 style="margin-top: 2px; margin-bottom: 2px;" id="pickerHeading">Pick a skill to watch for today</h2>
+          </div>
+          <button class="btn btn-sm" id="somethingElseBtn">+ Something else stood out</button>
+        </div>
+        <p class="small" style="margin: 0;" id="pickerSubtext">Choose whichever fits your patients today. Tap any skill to see a 10-second coaching prompt.</p>
+        <div id="blindSpotSlot"></div>
+        <div class="phase-picker-grid" id="phasePickerGrid"></div>
+      </div>
+
+      <!-- Selected Focus Detail & Recording Card -->
       <div class="card" id="focusCard">
         <div class="card-header">
           <div>
-            <div class="eyebrow" id="focusEyebrow">TODAY'S FOCUS · PHYSICAL EXAM</div>
+            <div class="eyebrow" id="focusEyebrow">SELECTED FOCUS · PHYSICAL EXAM</div>
             <h1 id="focusQuestion" style="margin-top: 4px;">Can they choose a focused exam component and explain why?</h1>
           </div>
-          <span class="badge badge-coaching">Coaching Target</span>
+          <span class="badge badge-coaching" id="focusTargetBadge">Coaching Target</span>
         </div>
 
-        <div class="focus-meta" id="focusMeta"></div>
-        <div class="coaching-disclaimer" id="focusDisclaimer">Coaching target — not a December school requirement.</div>
+        <!-- Before-Clinic Coaching Micro-Guide (Hidden during After-Clinic logging to keep it calm) -->
+        <div id="beforeClinicGuide">
+          <div class="coach-script" id="focusCoachScript"></div>
+          <div class="focus-meta" id="focusMeta"></div>
+          <details class="benchmark-peek" id="focusBenchmarkPeek">
+            <summary>Peek at official CU Anschutz benchmark (Feb vs. Aug)</summary>
+            <div class="benchmark-peek-body" id="focusBenchmarkBody"></div>
+          </details>
+          <div class="coaching-disclaimer" id="focusDisclaimer">Coaching target — not a December school requirement.</div>
+        </div>
 
         <div class="btn-row" id="focusIdleActions">
-          <button class="btn btn-primary" id="startObserveBtn">Record what I saw</button>
-          <button class="btn" id="swapCardBtn">Swap card</button>
-          <button class="btn" id="somethingElseBtn">+ Something else stood out</button>
-        </div>
-
-        <!-- Inline Swap Picker -->
-        <div id="swapPicker" style="display:none; margin-top:14px; padding-top:14px; border-top:1px solid var(--border);">
-          <div class="step-label">Choose a different focus card for today:</div>
-          <div class="chip-group" id="swapSkillChips"></div>
+          <button class="btn btn-primary" id="startObserveBtn">Ready to log? Record what I saw →</button>
         </div>
 
         <!-- Post-Clinic Branching Form -->
@@ -1121,15 +1396,57 @@
     // =========================================================================
     // 1. CU ANSCHUTZ BENCHMARK LIBRARY & 6 CORE SKILL BRANCHING DEFINITIONS
     // =========================================================================
+    // Quarter-by-quarter Preceptor Playbooks (from CU CSB LIC Manual & IM Benchmarks)
+    const PHASE_PLAYBOOKS = {
+      early_fall: {
+        title: 'Early Fall · Orientation & Modeling',
+        studentFocus: 'Getting comfortable with clinic flow, taking organized histories on 1–2 straightforward visits, and using a standard oral presentation format.',
+        preceptorMove: 'Have them watch you on the first visit (prime them on 1 thing to notice), think out loud as you review labs/plans, and normalize needing cues.',
+        normalNow: 'Needing reminders on chronology, listing unranked differentials, or leaning on you for next steps.',
+        watchFor: 'Arriving unprepared, not applying feedback from one session to the next, or hesitating to ask for help when stuck.'
+      },
+      late_fall: {
+        title: 'Building Toward February Midyear',
+        studentFocus: 'Moving from watching to doing: independent histories on 2 common visits/session, proposing a focused exam, and starting to justify differentials & basic plans.',
+        preceptorMove: 'Hold back your assessment for 60 seconds—ask them to commit to a ranked differential or one next step before you share yours.',
+        normalNow: 'Still needing guidance on complex/multi-problem patients, trimming extra details in presentations, or refining specific orders.',
+        watchFor: 'Persistently unorganized presentations or missing key history gaps even after prior coaching (reach out early if stalled).'
+      },
+      midyear: {
+        title: 'Midyear Checkpoint (February)',
+        studentFocus: 'Consolidating February benchmarks on common concerns (2 independent histories/session, focused exam planning, beginning A&P) before stretching to higher autonomy.',
+        preceptorMove: 'Look for gaps in your Year Path (e.g., Written Documentation or Management) so your Midyear Core Assessment has concrete verb-based examples.',
+        normalNow: 'Consistent on straightforward visits while still needing substantial support on medically or socially complex patients.',
+        watchFor: 'Skills that remain at "do it together" after multiple coached sessions—use the Support drawer to loop in the LIC Director early.'
+      },
+      spring: {
+        title: 'Spring Progression · Building Toward August',
+        studentFocus: 'Scaling volume and independence: 3–4 histories/session, navigating >1 common concern, prioritizing differentials independently, and proposing patient-centered plans.',
+        preceptorMove: 'Gradually increase patient load and have them communicate plans/follow-up directly to patients (with you observing), plus weave in preventive guidelines.',
+        normalNow: 'Still needing preceptor backup on complex, undifferentiated, or high-uncertainty patients (that independence is for MS4/residency).',
+        watchFor: 'Difficulty prioritizing problems, failing to adapt plans to patient barriers, or not recognizing when to escalate care.'
+      }
+    };
+
     const CORE_SKILLS = {
       physical_exam: {
         id: 'physical_exam',
         name: 'Physical Exam',
         oasisGroup: 'hp',
         oasisQ: 'Q7–Q8',
+        phaseSummary: {
+          feb: 'Choose a focused exam component tied to the history & explain why.',
+          aug: 'Adapt exam to findings, differential, and patient needs; spot abnormals.'
+        },
         coachingQuestion: 'Can they choose a focused exam component and explain why?',
+        augCoachingQuestion: 'Do they adapt their focused exam to findings, differential, and patient needs?',
+        tryAsking: {
+          feb: '“If this patient were in the room with us right now, what one focused exam maneuver would you do first, and what finding are you looking for?”',
+          aug: '“Based on your top two diagnoses, how would you adapt your exam today—and what abnormal finding would change your plan?”'
+        },
         when: 'After the history on the first suitable telemedicine visit.',
         lookFor: 'An exam choice tied directly to the history, offered before you prompt.',
+        augLookFor: 'An exam choice that adapts to initial findings/differential and notes abnormal findings clearly.',
         partialProgress: 'They choose a focused component after you ask what they would examine.',
         febAnchor: 'With minimal supervisor input, starting to perform an appropriately focused physical exam based on concern and history gathered; demonstrates patient-centered techniques.',
         augAnchor: 'Performs PE guided by history, initial findings, and working differential for common chief concerns; adapts PE for individual patient needs; identifies/describes abnormal findings.',
@@ -1148,9 +1465,19 @@
         name: 'History',
         oasisGroup: 'hp',
         oasisQ: 'Q5–Q6',
+        phaseSummary: {
+          feb: 'Organized, accurate history independently on 2+ common visits/session.',
+          aug: 'Independent histories on 3–4 visits/session, including >1 concern.'
+        },
         coachingQuestion: 'Can they establish the main concern and timeline without you filling in key gaps?',
+        augCoachingQuestion: 'Can they gather organized histories across 3–4 visits or navigate >1 common concern?',
+        tryAsking: {
+          feb: 'Before entering: “You take the lead on the first 5 minutes—focus on nailing the timeline and 2 key red flags before I jump in.”',
+          aug: 'Before entering: “This patient has two concerns today. Try setting the agenda up front and gathering both histories efficiently.”'
+        },
         when: 'During the opening 5–8 minutes of a straightforward adult visit.',
         lookFor: 'An organized chronology and pertinent positives/negatives gathered independently.',
+        augLookFor: 'Efficient, complete histories across higher visit volume or multi-concern encounters.',
         partialProgress: 'Gathers main story but needs your prompting to clarify timeline or key red flags.',
         febAnchor: 'Independently obtains a complete and accurate history in an organized fashion on a minimum of 2 patients per session; starting to navigate less straightforward encounters.',
         augAnchor: 'Independently obtains a complete and accurate history in an organized fashion for a minimum of 3–4 patients per session; navigates encounters with >1 common concern.',
@@ -1168,9 +1495,19 @@
         name: 'Differential Diagnosis',
         oasisGroup: 'ddx_mgmt',
         oasisQ: 'Q10–Q11',
+        phaseSummary: {
+          feb: 'Generate and begin justifying a plausible differential from history/chart.',
+          aug: 'Independently rank an accurate differential with consistent clinical support.'
+        },
         coachingQuestion: 'Before hearing yours, do they rank their differential and give one supporting finding?',
+        augCoachingQuestion: 'Do they independently prioritize an accurate differential and justify it with clinical data?',
+        tryAsking: {
+          feb: '“Before I share my thoughts, give me your top 3 diagnoses in order and one piece of history that supports your #1.”',
+          aug: '“What is your leading diagnosis, what one finding argues against it, and what can’t-miss diagnosis do we need to rule out?”'
+        },
         when: 'Right after the patient encounter, before you share your assessment.',
         lookFor: 'A ranked 3-item differential tied to specific patient history or chart data.',
+        augLookFor: 'Consistent prioritization backed by history, chart data, and outside sources, plus knowing when to escalate.',
         partialProgress: 'Lists plausible diagnoses but needs prompting to prioritize or justify them.',
         febAnchor: 'Starting to develop an appropriate differential based on patient characteristics, history, PE, and study results; starting to provide justification using history/record.',
         augAnchor: 'Independently develops a prioritized, accurate, age-appropriate differential; consistently provides justification using patient, record, and outside sources; knows when/how to escalate.',
@@ -1188,9 +1525,19 @@
         name: 'Management Plan',
         oasisGroup: 'ddx_mgmt',
         oasisQ: 'Q12–Q13',
+        phaseSummary: {
+          feb: 'Suggest initial plans and appropriate diagnostic tests for primary concern.',
+          aug: 'Consistently propose plans, preventive guidelines, and patient-centered next steps.'
+        },
         coachingQuestion: 'Do they propose one concrete next step (plan, test, or screening) before you give yours, and explain why?',
+        augCoachingQuestion: 'Do they propose a complete, patient-centered plan including tests, screening, and follow-up?',
+        tryAsking: {
+          feb: '“If you were placing the orders today, what is the first test or treatment step you’d propose, and why?”',
+          aug: '“Walk me through your full plan—including any preventive screening due—and tell me how you’ll explain it to the patient.”'
+        },
         when: 'During the assessment/plan discussion before closing the visit.',
         lookFor: 'A specific diagnostic test, treatment step, or preventive recommendation with clear rationale.',
+        augLookFor: 'Clear patient communication of the plan, appropriate guideline-based screening, and team involvement.',
         partialProgress: 'Identifies the general direction after a cue but relies on you for concrete next steps.',
         febAnchor: 'Starting to suggest management plans for primary concern; starting to recommend and interpret appropriate diagnostic tests based on working differential; recognizes critical results.',
         augAnchor: 'Consistently suggests and develops appropriate plans with preceptor support; clearly communicates patient-centered plans; appropriately recommends/interprets tests and preventive guidelines.',
@@ -1208,9 +1555,19 @@
         name: 'Written Documentation',
         oasisGroup: 'doc_oral',
         oasisQ: 'Q15–Q16',
+        phaseSummary: {
+          feb: 'Accurate, increasingly concise student draft with agreed A&P (some edits).',
+          aug: 'Timely common-visit notes needing minimal edits that show clear reasoning.'
+        },
         coachingQuestion: 'In the student’s own draft, are key findings accurate and can you see why the plan follows?',
+        augCoachingQuestion: 'Do their common-encounter drafts require minimal edits and clearly show clinical reasoning?',
+        tryAsking: {
+          feb: '“Draft just the 1-paragraph Assessment & Plan for this visit (or teaching case) so I can see how you connect the data to our plan.”',
+          aug: '“Write this straightforward visit note as if it were going straight into the chart—prioritize the problem list and keep it crisp.”'
+        },
         when: 'When reviewing a student-authored note or a written teaching-case Assessment & Plan.',
         lookFor: 'Accurate, concise findings and explicit clinical reasoning connecting data to the plan.',
+        augLookFor: 'Original, prioritized problem lists and concise notes usable with minimal editing.',
         partialProgress: 'Accurate basic facts, but needs substantial editing for conciseness or reasoning.',
         febAnchor: 'Accurately documents H&P with minimal omissions; increasingly concise yet complete with some editing; documents agreed assessment/plan in a timely fashion.',
         augAnchor: 'Documents H&P with minimal editing in timely fashion; demonstrates understanding of differential and reasoning behind tests/plans; common notes usable with minimal edits.',
@@ -1228,9 +1585,19 @@
         name: 'Oral Presentation',
         oasisGroup: 'doc_oral',
         oasisQ: 'Q17–Q18',
+        phaseSummary: {
+          feb: 'Use standard format; start separating pertinent from less pertinent info.',
+          aug: 'Consistently pertinent, organized presentations adapted to situation/audience.'
+        },
         coachingQuestion: 'Can you identify the main concern and pertinent findings without redirecting the presentation?',
+        augCoachingQuestion: 'Do they consistently present pertinent findings and adjust length/detail to the setting?',
+        tryAsking: {
+          feb: '“Give me a standard 2-minute presentation—try to keep subjective and objective info in their own sections.”',
+          aug: '“Pretend we’re running 10 minutes behind: give me a focused 60-second summary with only the pertinent positives and negatives.”'
+        },
         when: 'When the student presents a patient after an independent interview or pre-visit chart review.',
         lookFor: 'Standard organized format with pertinent details kept in the right section.',
+        augLookFor: 'Minimal editorializing and smooth adjustment of detail for a busy clinic huddle vs. full visit.',
         partialProgress: 'Uses standard format but includes non-pertinent details or needs redirection.',
         febAnchor: 'Consistently uses a standard medical presentation format and keeps info in the right section; working to minimize editorializing and distinguish pertinent from less pertinent info.',
         augAnchor: 'Consistently presents pertinent info in an organized manner with minimal editorializing; adjusts content, length, and complexity to match situation and audience.',
@@ -1271,6 +1638,10 @@
     // =========================================================================
     // 2. APPLICATION STATE & FICTIONAL DEMO DATA
     // =========================================================================
+    // Optional: Paste your public Cloudflare Worker URL here (e.g., "https://im-preceptor-api.your-subdomain.workers.dev")
+    // so you never have to re-type it. Never put PRECEPTOR_TOKEN in this file!
+    const DEFAULT_API_URL = '';
+
     let state = {
       config: {
         studentId: 'LIC-2026-A',
@@ -1278,10 +1649,15 @@
         startDate: '2026-09-01',
         febDate: '2027-02-15',
         augDate: '2027-08-15',
-        apiUrl: '',
+        apiUrl: DEFAULT_API_URL,
         token: '' // In-memory only!
       },
       clinicDate: '2026-12-02',
+      todayMode: 'before', // 'before' | 'after'
+      cloudConnected: false,
+      unlockDismissed: false,
+      lastSavedSummary: null,
+      pendingDeleteId: null,
       activeSkillId: null,
       entries: [],
       openTeachingCase: null,
@@ -1448,20 +1824,29 @@
 
       let label = 'Early Clerkship';
       let nextAnchor = 'February';
+      let playbookKey = 'late_fall';
       if (now < start) {
         label = 'Pre-Clerkship Setup';
-      } else if (now < feb - 30 * 86400000) {
-        label = 'Early Clerkship · Building toward Feb';
-      } else if (now <= feb + 14 * 86400000) {
+        playbookKey = 'early_fall';
+      } else if (now < start + 65 * 86400000) {
+        label = 'Early Fall · Settling In';
+        playbookKey = 'early_fall';
+      } else if (now < feb - 25 * 86400000) {
+        label = 'Building toward February';
+        playbookKey = 'late_fall';
+      } else if (now <= feb + 20 * 86400000) {
         label = 'Midyear Checkpoint (February)';
+        playbookKey = 'midyear';
       } else if (now < aug - 45 * 86400000) {
         label = 'Spring Progression · Building toward Aug';
         nextAnchor = 'August';
+        playbookKey = 'spring';
       } else {
         label = 'End-of-Year Checkpoint (August)';
         nextAnchor = 'August';
+        playbookKey = 'spring';
       }
-      return { pct, label, nextAnchor, passedFeb: now >= feb, passedAug: now >= aug };
+      return { pct, label, nextAnchor, playbookKey, passedFeb: now >= feb, passedAug: now >= aug };
     }
 
     // =========================================================================
@@ -1529,6 +1914,47 @@
       });
 
       return { flaggedCount: flagged.length, stalledSkills };
+    }
+
+    // Extract the concrete "Next time..." / "Next clinic..." takeaway from the latest observation
+    function getLastTakeaway() {
+      const obs = state.entries
+        .filter(e => e.type === 'observation' && e.draft && e.supportLevel && e.supportLevel !== 'unknown')
+        .sort((a, b) => b.date.localeCompare(a.date));
+      if (!obs.length) return null;
+      const latest = obs[0];
+      const sentences = latest.draft.split(/(?<=[.!?])\s+/).filter(Boolean);
+      const nextSentence = sentences.find(s => /next (time|clinic)/i.test(s)) || sentences[sentences.length - 1] || latest.draft;
+      return {
+        date: latest.date,
+        skillId: latest.skillId,
+        skillName: CORE_SKILLS[latest.skillId]?.name || latest.skillId,
+        text: nextSentence
+      };
+    }
+
+    // Quietly identify core skills not yet logged within 6 weeks of February or August checkpoints
+    function getBlindSpotReminder(phase) {
+      const now = parseDate(state.clinicDate).getTime();
+      const targetDate = phase.nextAnchor === 'February'
+        ? parseDate(state.config.febDate).getTime()
+        : parseDate(state.config.augDate).getTime();
+      const daysUntil = (targetDate - now) / 86400000;
+
+      // Show quietly when within 45 days before (or 14 days past) the checkpoint
+      if (daysUntil > 45 || daysUntil < -14) return null;
+
+      const windowStart = phase.nextAnchor === 'February' ? state.config.startDate : state.config.febDate;
+      const obs = state.entries.filter(
+        e => e.type === 'observation' && e.date >= windowStart && e.supportLevel && e.supportLevel !== 'unknown'
+      );
+      const loggedSkills = new Set(obs.map(e => e.skillId));
+      const missing = Object.values(CORE_SKILLS)
+        .filter(s => !loggedSkills.has(s.id))
+        .map(s => s.name);
+
+      if (!missing.length) return null;
+      return { anchor: phase.nextAnchor, missing };
     }
 
     // =========================================================================
@@ -1658,6 +2084,16 @@
     // 6. RENDERING: TODAY VIEW
     // =========================================================================
     function renderToday() {
+      // Inline One-Click Cloud Unlock Bar
+      const unlockBar = document.getElementById('cloudUnlockBar');
+      if (!state.cloudConnected && !state.unlockDismissed) {
+        unlockBar.style.display = 'flex';
+        const urlInput = document.getElementById('unlockApiUrl');
+        if (state.config.apiUrl && !urlInput.value) urlInput.value = state.config.apiUrl;
+      } else {
+        unlockBar.style.display = 'none';
+      }
+
       // Header & Timeline
       document.getElementById('clinicSettingDisplay').textContent =
         `${state.config.setting} · Student: ${state.config.studentId}`;
@@ -1674,6 +2110,93 @@
       document.getElementById('tlFebDot').classList.toggle('passed', phase.passedFeb);
       document.getElementById('tlAugDot').classList.toggle('passed', phase.passedAug);
 
+      // Before vs. After Clinic Mode Toggle
+      const isBefore = state.todayMode === 'before';
+      document.getElementById('modeBeforeBtn').classList.toggle('active', isBefore);
+      document.getElementById('modeBeforeBtn').setAttribute('aria-selected', String(isBefore));
+      document.getElementById('modeAfterBtn').classList.toggle('active', !isBefore);
+      document.getElementById('modeAfterBtn').setAttribute('aria-selected', String(!isBefore));
+
+      document.getElementById('pickerHeading').textContent = isBefore
+        ? 'Pick a skill to watch for today'
+        : 'Which skill did you observe today?';
+      document.getElementById('pickerSubtext').textContent = isBefore
+        ? 'Choose whichever fits your patients today. Tap any skill to see a 10-second coaching prompt.'
+        : 'Tap the skill you observed to answer 1–2 quick questions and draft feedback.';
+
+      // Last Week's Takeaway Banner (Always calm & visible at top of Before Clinic)
+      const takeaway = getLastTakeaway();
+      const takeawaySlot = document.getElementById('lastTakeawaySlot');
+      if (takeaway && isBefore) {
+        takeawaySlot.innerHTML = `
+          <div class="takeaway-banner">
+            <div style="flex:1; min-width:220px;">
+              <div class="eyebrow-muted">Last clinic (${formatShortDate(takeaway.date)} · ${takeaway.skillName})</div>
+              <div style="font-size:0.9rem; margin-top:2px;"><em>“${escapeHtml(takeaway.text)}”</em></div>
+            </div>
+            <button type="button" class="btn btn-sm" onclick="selectFocusSkill('${takeaway.skillId}')">Recheck this today</button>
+          </div>`;
+      } else {
+        takeawaySlot.innerHTML = '';
+      }
+
+      // Post-Save Weekly Wrap-Up Bar (Shown right after saving in After Clinic)
+      const wrapSlot = document.getElementById('postSaveWrapupSlot');
+      if (state.lastSavedSummary) {
+        const s = state.lastSavedSummary;
+        wrapSlot.innerHTML = `
+          <div class="wrapup-card">
+            <div class="card-header" style="margin-bottom:6px;">
+              <div>
+                <div class="eyebrow">OBSERVATION SAVED · ${s.skillName.toUpperCase()}</div>
+                <strong style="font-size:0.93rem;">Ready to send your weekly wrap-up or teaching case?</strong>
+              </div>
+              <button type="button" class="icon-btn" onclick="dismissWrapup()" title="Dismiss">✕</button>
+            </div>
+            <div class="btn-row" style="margin-top:8px;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="copyWeeklyWrapup()">Copy Feedback + Teaching Case Prompt</button>
+              <button type="button" class="btn btn-sm" onclick="trackWrapupCase()">Track teaching case for next clinic</button>
+            </div>
+          </div>`;
+      } else {
+        wrapSlot.innerHTML = '';
+      }
+
+      // Date-Aware Preceptor Playbook (Shown in Before Clinic mode only so After Clinic stays focused)
+      const pb = PHASE_PLAYBOOKS[phase.playbookKey] || PHASE_PLAYBOOKS.late_fall;
+      const briefSlot = document.getElementById('phaseBriefSlot');
+      if (isBefore) {
+        briefSlot.innerHTML = `
+          <div class="phase-brief">
+            <div class="card-header" style="margin-bottom:0;">
+              <div>
+                <div class="eyebrow">PRECEPTOR PLAYBOOK · ${pb.title.toUpperCase()}</div>
+                <div style="font-weight:600; font-size:0.96rem; margin-top:2px;">What to keep in mind right now</div>
+              </div>
+              <span class="badge badge-benchmark">CU CSB LIC Guide</span>
+            </div>
+            <div class="phase-brief-grid">
+              <div class="phase-brief-item">
+                <strong>Where they should be</strong>
+                ${pb.studentFocus}
+              </div>
+              <div class="phase-brief-item">
+                <strong>Your best teaching move</strong>
+                ${pb.preceptorMove}
+              </div>
+            </div>
+            <details class="benchmark-peek" style="margin-top:10px;">
+              <summary>What’s normal right now vs. when to watch closer</summary>
+              <div class="benchmark-peek-body" style="background:#fff; border-color:var(--border); color:var(--text-secondary);">
+                <div style="margin-bottom:6px;"><strong style="color:var(--text);">Totally normal now:</strong> ${pb.normalNow}</div>
+                <div><strong style="color:var(--amber-text);">Watch for (if persistent after feedback):</strong> ${pb.watchFor}</div>
+              </div>
+            </details>
+          </div>`;
+      } else {
+        briefSlot.innerHTML = '';
+      }
+
       // Persistence / Red Flag Nudge
       const nudgeSlot = document.getElementById('persistenceNudgeSlot');
       const { flaggedCount, stalledSkills } = detectPersistenceOrConcerns();
@@ -1683,58 +2206,121 @@
           : `Pattern noticed: ${stalledSkills.join(', ')} needed prompting across 3+ sessions. Early struggles are normal, but persistent challenges after feedback warrant a brief check-in.`;
         nudgeSlot.innerHTML = `
           <div class="card-amber">
-            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
+            <div class="card-header" style="margin-bottom:6px;">
               <div>
-                <div class="eyebrow" style="color:var(--amber-text);">Support Check-In Available</div>
-                <p style="margin:4px 0 0; font-size:0.9rem; color:var(--amber-text);">${msg}</p>
+                <div class="eyebrow" style="color:var(--amber-text);">PROGRESSION CHECK-IN</div>
+                <strong style="font-size:0.94rem;">${msg}</strong>
               </div>
-              <button class="btn btn-sm" id="openSupportBtn">CU CSB Contacts &amp; Guide</button>
+              <button class="btn btn-sm" onclick="openModal('supportModal')">CSB Support &amp; Contacts</button>
             </div>
           </div>`;
-        document.getElementById('openSupportBtn').onclick = () => openModal('supportModal');
       } else {
         nudgeSlot.innerHTML = '';
       }
 
       // Open Teaching Case Follow-Up Banner
-      const tcSlot = document.getElementById('teachingCaseFollowupSlot');
-      const openCase = state.entries.slice().reverse().find(e => e.type === 'teaching_case_assigned' && !e.resolved);
+      const openCase = state.entries
+        .filter(e => e.type === 'teaching_case_assigned' && !e.resolved)
+        .sort((a, b) => b.date.localeCompare(a.date))[0];
+      const caseSlot = document.getElementById('teachingCaseFollowupSlot');
       if (openCase) {
-        tcSlot.innerHTML = `
+        caseSlot.innerHTML = `
           <div class="card-soft">
-            <div class="eyebrow-muted">Follow-Up on Teaching Case (${formatShortDate(openCase.date)})</div>
-            <p style="margin:4px 0 8px; font-size:0.9rem;">"${escapeHtml(openCase.prompt)}"</p>
-            <div class="chip-group">
-              <button class="btn btn-sm" onclick="resolveTeachingCase('${openCase.id}', 'Yes', 'Completed teaching case independently and applied it to clinic discussion.')">Completed &amp; applied</button>
-              <button class="btn btn-sm" onclick="resolveTeachingCase('${openCase.id}', 'Yes', 'Completed teaching case with brief prompting during review.')">Completed with prompting</button>
+            <div class="eyebrow-muted">Last Clinic's Teaching Case (${formatShortDate(openCase.date)})</div>
+            <p style="font-size:0.9rem; margin:4px 0 8px;">${escapeHtml(openCase.prompt)}</p>
+            <div class="btn-row" style="margin-top:6px;">
+              <button class="btn btn-sm btn-primary" onclick="resolveTeachingCase('${openCase.id}', 'Yes', 'Completed assigned teaching case between sessions and applied reasoning in clinic.')">Completed &amp; applied (logs SDL)</button>
+              <button class="btn btn-sm" onclick="resolveTeachingCase('${openCase.id}', 'Not consistently', 'Needed prompting to complete or apply the assigned teaching case follow-up.')">Needed prompting</button>
               <button class="btn btn-sm btn-ghost" onclick="resolveTeachingCase('${openCase.id}', null, null)">Dismiss / N/A</button>
             </div>
           </div>`;
       } else {
-        tcSlot.innerHTML = '';
+        caseSlot.innerHTML = '';
       }
 
-      // Today's Focus Card
+      // Today's Focus Card & Phase Focus Picker
       const rec = getRecommendedSkill();
       if (!state.activeSkillId) state.activeSkillId = rec.skillId;
+      const isSpringPhase = phase.nextAnchor === 'August';
+      const phaseKey = isSpringPhase ? 'aug' : 'feb';
       const skill = CORE_SKILLS[state.activeSkillId];
-      const whyText = state.activeSkillId === rec.skillId ? rec.reason : 'Selected manually for today’s clinic.';
+      const whyText = state.activeSkillId === rec.skillId ? rec.reason : 'Picked by you for today’s clinic.';
       const monthName = parseDate(state.clinicDate).toLocaleDateString('en-US', { month: 'long' });
 
-      document.getElementById('focusEyebrow').textContent = `TODAY'S FOCUS · ${skill.name.toUpperCase()}`;
-      document.getElementById('focusQuestion').textContent = skill.coachingQuestion;
-      document.getElementById('focusMeta').innerHTML = `
-        <div class="focus-meta-row"><strong>When:</strong> ${skill.when}</div>
-        <div class="focus-meta-row"><strong>Look for:</strong> ${skill.lookFor}</div>
-        <div class="focus-meta-row"><strong>Partial progress:</strong> ${skill.partialProgress}</div>
-        <div class="focus-meta-row"><strong>Why now:</strong> ${whyText}</div>
-      `;
-      document.getElementById('focusDisclaimer').textContent = `Coaching target — not a ${monthName} school requirement. (${skill.citation})`;
+      // Render Phase Focus Picker Grid
+      document.getElementById('pickerEyebrow').textContent =
+        `WHAT THEY'RE WORKING ON IN ${monthName.toUpperCase()} · BUILDING TOWARD ${phase.nextAnchor.toUpperCase()}`;
 
-      // Swap skill chips
-      document.getElementById('swapSkillChips').innerHTML = Object.values(CORE_SKILLS).map(s => `
-        <button type="button" class="choice-chip ${s.id === skill.id ? 'selected' : ''}" onclick="selectFocusSkill('${s.id}')">${s.name}</button>
-      `).join('');
+      // Quiet Blind Spot Reminder (only within ~6 weeks of Feb or Aug)
+      const blindSpot = getBlindSpotReminder(phase);
+      document.getElementById('blindSpotSlot').innerHTML = blindSpot
+        ? `<div class="blindspot-nudge"><strong>Heads up before ${blindSpot.anchor}:</strong> You haven’t logged ${blindSpot.missing.map(m => `<strong>${m}</strong>`).join(', ')} yet.</div>`
+        : '';
+
+      const obsAll = state.entries.filter(e => e.type === 'observation');
+      document.getElementById('phasePickerGrid').innerHTML = Object.values(CORE_SKILLS).map(s => {
+        const sObs = obsAll.filter(e => e.skillId === s.id && e.supportLevel && e.supportLevel !== 'unknown');
+        const last = sObs.slice().sort((a, b) => a.date.localeCompare(b.date)).pop();
+        const isRec = s.id === rec.skillId;
+        const isSel = s.id === skill.id;
+        let statusTag = '';
+        if (isRec) {
+          statusTag = '<span class="badge badge-coaching" style="font-size:0.68rem; padding:2px 7px;">Suggested</span>';
+        } else if (last && (last.supportLevel === 'together' || last.supportLevel === 'modeled')) {
+          statusTag = '<span class="badge badge-amber" style="font-size:0.68rem; padding:2px 7px;">Open goal</span>';
+        }
+        const metaText = sObs.length
+          ? `${sObs.length} logged · last: ${shortSupport(last.supportLevel)} (${formatShortDate(last.date)})`
+          : 'Not yet logged';
+
+        return `
+          <button type="button" class="skill-pick-card ${isSel ? 'selected' : ''}" onclick="selectFocusSkill('${s.id}')">
+            <div class="skill-pick-top">
+              <span class="skill-pick-name">${s.name}</span>
+              ${statusTag}
+            </div>
+            <div class="skill-pick-desc">${s.phaseSummary[phaseKey]}</div>
+            <div class="skill-pick-meta">${metaText}</div>
+          </button>`;
+      }).join('');
+
+      // Render Selected Focus Card (10-Second Preceptor Micro-Guide)
+      const activeQuestion = isSpringPhase ? skill.augCoachingQuestion : skill.coachingQuestion;
+      const activeLookFor = isSpringPhase ? skill.augLookFor : skill.lookFor;
+      const activePrompt = skill.tryAsking ? skill.tryAsking[phaseKey] : '';
+      document.getElementById('focusEyebrow').textContent =
+        `${state.activeSkillId === rec.skillId ? 'SUGGESTED' : 'SELECTED'} FOCUS · ${skill.name.toUpperCase()}`;
+      document.getElementById('focusQuestion').textContent = activeQuestion;
+      document.getElementById('focusCoachScript').innerHTML = `
+        <strong>Try asking in clinic:</strong>
+        ${activePrompt}`;
+      document.getElementById('focusMeta').innerHTML = `
+        <div class="focus-meta-row"><strong>On track looks like:</strong> ${activeLookFor}</div>
+        <div class="focus-meta-row"><strong>Still building looks like:</strong> ${skill.partialProgress}</div>
+        <div class="focus-meta-row"><strong>Why this skill:</strong> ${whyText}</div>
+      `;
+      document.getElementById('focusBenchmarkBody').innerHTML = `
+        <div style="margin-bottom:6px;"><strong>February Anchor:</strong> ${skill.febAnchor}</div>
+        <div><strong>August Anchor:</strong> ${skill.augAnchor}</div>
+        <div class="small" style="margin-top:6px; color:#385b7c;">Source: ${skill.citation}</div>
+      `;
+      document.getElementById('focusDisclaimer').textContent =
+        `Coaching target toward ${phase.nextAnchor} — not a ${monthName} school requirement.`;
+
+      // Toggle Before-Clinic Guide vs. After-Clinic Logging Form
+      document.getElementById('beforeClinicGuide').style.display = isBefore ? 'block' : 'none';
+      document.getElementById('exposurePanel').style.display = isBefore ? 'none' : 'block';
+      document.getElementById('recentPanel').style.display = isBefore ? 'none' : 'block';
+
+      if (isBefore) {
+        document.getElementById('focusIdleActions').style.display = 'flex';
+        document.getElementById('observationForm').style.display = 'none';
+      } else {
+        state.form.open = true;
+        document.getElementById('focusIdleActions').style.display = 'none';
+        document.getElementById('observationForm').style.display = 'block';
+        renderBranchingSteps();
+      }
 
       // Teaching Case Prompt Suggestion
       document.getElementById('suggestedCasePrompt').textContent = skill.teachingCasePrompt;
@@ -1747,11 +2333,7 @@
 
       // Recent Entries
       renderRecentEntries();
-
-      // Branching Form if open
-      if (state.form.open) {
-        renderBranchingSteps();
-      }
+    }
     }
 
     function renderBranchingSteps() {
@@ -1780,7 +2362,7 @@
               <strong>No performance critique created.</strong> Saving this logs a neutral status so your open goal stays active without penalizing the student.
               <div class="btn-row">
                 <button type="button" class="btn btn-primary btn-sm" onclick="saveNeutralStatus()">Save neutral status</button>
-                <button type="button" class="btn btn-sm" onclick="toggleSwapPicker(true)">Switch to another card</button>
+                <button type="button" class="btn btn-sm" onclick="cancelAndPickAnother()">Pick a different skill above</button>
               </div>
             </div>
           </div>`;
@@ -1797,7 +2379,7 @@
               <p class="small" style="margin:6px 0 0;">Log this as no writing sample today, or assign a 1-paragraph Teaching Case Assessment &amp; Plan below.</p>
               <div class="btn-row">
                 <button type="button" class="btn btn-primary btn-sm" onclick="saveNeutralStatus()">Log no student draft today</button>
-                <button type="button" class="btn btn-sm" onclick="toggleSwapPicker(true)">Switch to another card</button>
+                <button type="button" class="btn btn-sm" onclick="cancelAndPickAnother()">Pick a different skill above</button>
               </div>
             </div>
           </div>`;
@@ -1984,9 +2566,15 @@
         return;
       }
       container.innerHTML = sorted.slice(0, 12).map(e => {
+        const isConfirmingDelete = state.pendingDeleteId === e.id;
+        const deleteBtn = isConfirmingDelete
+          ? `<button type="button" class="btn btn-sm btn-danger" onclick="confirmDeleteEntry('${e.id}')">Confirm delete?</button>
+             <button type="button" class="btn btn-sm btn-ghost" onclick="cancelDeleteEntry()">Cancel</button>`
+          : `<button type="button" class="btn btn-sm btn-danger-ghost" onclick="requestDeleteEntry('${e.id}')">Delete</button>`;
+
         if (e.type === 'observation') {
           const sk = CORE_SKILLS[e.skillId];
-          const disc = e.discussed ? '<span class="badge badge-coaching">Discussed</span>' : '<span class="badge">Not yet discussed</span>';
+          const disc = e.discussed ? '<span class="badge badge-coaching">✓ Discussed</span>' : '<span class="badge">Not yet discussed</span>';
           const modLabel = sk?.modalities.find(m => m.id === e.modality)?.label || e.modality;
           return `
             <div style="padding:10px 0; border-bottom:1px solid var(--border);">
@@ -2000,17 +2588,28 @@
               </div>
               ${e.draft ? `<p class="small" style="margin:6px 0 4px; color:var(--text);">${escapeHtml(e.draft)}</p>` : ''}
               ${e.detail ? `<p class="small" style="margin:0;"><em>Detail:</em> ${escapeHtml(e.detail)}</p>` : ''}
-              <div style="margin-top:6px;">
-                <button class="btn btn-sm btn-ghost" onclick="copyBriefAssessment('${e.id}')">Copy for Brief Assessment</button>
+              <div style="margin-top:6px; display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                <button type="button" class="btn btn-sm" onclick="toggleDiscussed('${e.id}')">${e.discussed ? 'Unmark discussed' : 'Mark discussed'}</button>
+                <button type="button" class="btn btn-sm btn-ghost" onclick="copyBriefAssessment('${e.id}')">Copy for Brief Assessment</button>
+                ${deleteBtn}
               </div>
             </div>`;
         }
         if (e.type === 'other_domain') {
           return `
             <div style="padding:10px 0; border-bottom:1px solid var(--border);">
-              <strong>${formatShortDate(e.date)} · ${OTHER_DOMAIN_LABELS[e.domain] || e.domain}</strong>
-              <span class="badge ${e.consistency === 'Exemplary' ? 'badge-award' : e.consistency === 'Not consistently' ? 'badge-amber' : 'badge-coaching'}" style="margin-left:6px;">${e.consistency}</span>
-              <p class="small" style="margin:6px 0 0; color:var(--text);">${escapeHtml(e.note)}</p>
+              <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                <div>
+                  <strong>${formatShortDate(e.date)} · ${OTHER_DOMAIN_LABELS[e.domain] || e.domain}</strong>
+                  <span class="badge ${e.consistency === 'Exemplary' ? 'badge-award' : e.consistency === 'Not consistently' ? 'badge-amber' : 'badge-coaching'}" style="margin-left:6px;">${e.consistency}</span>
+                </div>
+                ${e.discussed ? '<span class="badge badge-coaching">✓ Discussed</span>' : ''}
+              </div>
+              <p class="small" style="margin:6px 0 6px; color:var(--text);">${escapeHtml(e.note)}</p>
+              <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                <button type="button" class="btn btn-sm" onclick="toggleDiscussed('${e.id}')">${e.discussed ? 'Unmark discussed' : 'Mark discussed'}</button>
+                ${deleteBtn}
+              </div>
             </div>`;
         }
         if (e.type === 'award') {
@@ -2018,21 +2617,24 @@
             <div style="padding:10px 0; border-bottom:1px solid var(--border);">
               <strong>${formatShortDate(e.date)} · ⭐ Professionalism Award Moment</strong>
               <span class="badge badge-award" style="margin-left:6px;">${e.category}</span>
-              <p class="small" style="margin:6px 0 0; color:var(--text);">${escapeHtml(e.note)}</p>
+              <p class="small" style="margin:6px 0 6px; color:var(--text);">${escapeHtml(e.note)}</p>
+              <div>${deleteBtn}</div>
             </div>`;
         }
         if (e.type === 'cohort') {
           return `
             <div style="padding:10px 0; border-bottom:1px solid var(--border);">
               <strong>${formatShortDate(e.date)} · Cohort Patient Touchpoint (Q31)</strong>
-              <p class="small" style="margin:6px 0 0; color:var(--text);">${escapeHtml(e.note)}</p>
+              <p class="small" style="margin:6px 0 6px; color:var(--text);">${escapeHtml(e.note)}</p>
+              <div>${deleteBtn}</div>
             </div>`;
         }
         if (e.type === 'exposure') {
           return `
             <div style="padding:10px 0; border-bottom:1px solid var(--border);">
               <strong>${formatShortDate(e.date)} · Condition Exposure</strong>
-              <div class="tag-list">${(e.tags || []).map(t => `<span class="tag-chip">${escapeHtml(t)}</span>`).join('')}</div>
+              <div class="tag-list" style="margin-bottom:6px;">${(e.tags || []).map(t => `<span class="tag-chip">${escapeHtml(t)}</span>`).join('')}</div>
+              <div>${deleteBtn}</div>
             </div>`;
         }
         if (e.type === 'teaching_case_assigned') {
@@ -2040,7 +2642,8 @@
             <div style="padding:10px 0; border-bottom:1px solid var(--border);">
               <strong>${formatShortDate(e.date)} · Teaching Case Prompt</strong>
               <span class="badge" style="margin-left:6px;">${e.resolved ? 'Reviewed' : 'Open for next clinic'}</span>
-              <p class="small" style="margin:4px 0 0;">${escapeHtml(e.prompt)}</p>
+              <p class="small" style="margin:4px 0 6px;">${escapeHtml(e.prompt)}</p>
+              <div>${deleteBtn}</div>
             </div>`;
         }
         return '';
@@ -2469,9 +3072,45 @@
       return true;
     }
 
+    async function patchEntry(entryId, updates) {
+      if (state.config.apiUrl) {
+        const res = await fetch(`${state.config.apiUrl.replace(/\/$/, '')}/api/entries/${encodeURIComponent(entryId)}`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${state.config.token}`
+          },
+          body: JSON.stringify(updates)
+        });
+        if (!res.ok) {
+          throw new Error(`Update failed (HTTP ${res.status}). Make sure worker.mjs is updated.`);
+        }
+      }
+      const target = state.entries.find(e => e.id === entryId);
+      if (target) Object.assign(target, updates);
+      showToast(state.config.apiUrl ? 'Updated in Cloud' : 'Updated (Demo Mode)');
+    }
+
+    async function deleteEntry(entryId) {
+      if (state.config.apiUrl) {
+        const res = await fetch(`${state.config.apiUrl.replace(/\/$/, '')}/api/entries/${encodeURIComponent(entryId)}`, {
+          method: 'DELETE',
+          headers: {
+            'Authorization': `Bearer ${state.config.token}`
+          }
+        });
+        if (!res.ok) {
+          throw new Error(`Delete failed (HTTP ${res.status}). Make sure worker.mjs is updated.`);
+        }
+      }
+      state.entries = state.entries.filter(e => e.id !== entryId);
+      showToast(state.config.apiUrl ? 'Deleted from Cloud' : 'Deleted (Demo Mode)');
+    }
+
     async function loadFromCloud() {
       const statusEl = document.getElementById('cloudStatusMsg');
       if (!state.config.apiUrl) {
+        state.cloudConnected = false;
         document.getElementById('connectionPill').textContent = 'Demo Mode · Fictional Data';
         document.getElementById('connectionPill').classList.remove('cloud');
         return;
@@ -2484,25 +3123,140 @@
         if (!res.ok) throw new Error(`HTTP ${res.status} (check token and Worker CORS)`);
         const data = await res.json();
         state.entries = Array.isArray(data.entries) ? data.entries : (Array.isArray(data) ? data : []);
+        state.cloudConnected = true;
         document.getElementById('connectionPill').textContent = 'Cloud Synced';
         document.getElementById('connectionPill').classList.add('cloud');
         statusEl.textContent = `Connected! Loaded ${state.entries.length} record(s).`;
+        showToast(`Cloud synced (${state.entries.length} records)`);
         renderAll();
       } catch (err) {
+        state.cloudConnected = false;
         statusEl.textContent = `Connection failed: ${err.message}`;
         document.getElementById('connectionPill').textContent = 'Cloud Error';
         document.getElementById('connectionPill').classList.remove('cloud');
+        showToast(`Cloud error: ${err.message}`);
       }
+    }
+
+    // Safe clipboard copy (works in iframes and standalone pages)
+    function copyStringToClipboard(text, toastMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          () => showToast(toastMsg),
+          () => fallbackCopy(text, toastMsg)
+        );
+      } else {
+        fallbackCopy(text, toastMsg);
+      }
+    }
+
+    function fallbackCopy(text, toastMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(toastMsg);
+      } catch {
+        showToast('Could not copy automatically');
+      }
+      document.body.removeChild(ta);
     }
 
     // =========================================================================
     // 10. EVENT HANDLERS & INTERACTIONS
     // =========================================================================
+    window.setTodayMode = function(mode) {
+      state.todayMode = mode;
+      if (mode === 'after') {
+        state.form.open = true;
+      } else {
+        resetFormState();
+      }
+      renderToday();
+    };
+
     window.selectFocusSkill = function(skillId) {
       state.activeSkillId = skillId;
       resetFormState();
-      toggleSwapPicker(false);
+      if (state.todayMode === 'after') state.form.open = true;
       renderToday();
+      document.getElementById('focusCard')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    };
+
+    window.dismissWrapup = function() {
+      state.lastSavedSummary = null;
+      renderToday();
+    };
+
+    window.copyWeeklyWrapup = function() {
+      const s = state.lastSavedSummary;
+      if (!s) return;
+      const lines = [
+        `Feedback from ${formatShortDate(s.date)} clinic (${s.skillName}):`,
+        s.draft || '(No written feedback drafted)',
+        '',
+        `Teaching Case Prompt for Next Clinic:`,
+        s.casePrompt
+      ];
+      copyStringToClipboard(lines.join('\n'), 'Feedback + Teaching Case copied!');
+    };
+
+    window.trackWrapupCase = async function() {
+      const s = state.lastSavedSummary;
+      if (!s) return;
+      try {
+        await persistEntry({
+          type: 'teaching_case_assigned',
+          date: s.date,
+          skillId: s.skillId,
+          prompt: s.casePrompt,
+          resolved: false
+        });
+        state.lastSavedSummary = null;
+        renderAll();
+      } catch (err) {
+        showToast(err.message);
+      }
+    };
+
+    window.toggleDiscussed = async function(entryId) {
+      const entry = state.entries.find(e => e.id === entryId);
+      if (!entry) return;
+      try {
+        await patchEntry(entryId, { discussed: !entry.discussed });
+        renderAll();
+      } catch (err) {
+        showToast(err.message);
+      }
+    };
+
+    window.requestDeleteEntry = function(entryId) {
+      state.pendingDeleteId = entryId;
+      renderRecentEntries();
+    };
+
+    window.cancelDeleteEntry = function() {
+      state.pendingDeleteId = null;
+      renderRecentEntries();
+    };
+
+    window.confirmDeleteEntry = async function(entryId) {
+      try {
+        await deleteEntry(entryId);
+        state.pendingDeleteId = null;
+        renderAll();
+      } catch (err) {
+        showToast(err.message);
+      }
+    };
+
+    window.cancelAndPickAnother = function() {
+      resetFormState();
+      document.getElementById('phasePickerCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
 
     window.setFormField = function(field, value) {
@@ -2537,7 +3291,7 @@
         resetFormState();
         renderAll();
       } catch (err) {
-        alert(err.message);
+        showToast(err.message);
       }
     };
 
@@ -2549,10 +3303,9 @@
     };
 
     window.resolveTeachingCase = async function(entryId, consistency, note) {
-      const target = state.entries.find(e => e.id === entryId);
-      if (target) target.resolved = true;
-      if (consistency && note) {
-        try {
+      try {
+        await patchEntry(entryId, { resolved: true });
+        if (consistency && note) {
           await persistEntry({
             type: 'other_domain',
             date: state.clinicDate,
@@ -2562,17 +3315,16 @@
             discussed: false,
             concernFlag: false
           });
-        } catch (err) {
-          alert(err.message);
-          return;
         }
+        renderAll();
+      } catch (err) {
+        showToast(err.message);
       }
-      renderAll();
     };
 
     window.copyText = function(elementId) {
       const txt = document.getElementById(elementId)?.textContent || '';
-      navigator.clipboard?.writeText(txt).then(() => showToast('Copied to clipboard'));
+      copyStringToClipboard(txt, 'Copied to clipboard');
     };
 
     window.copyBriefAssessment = function(entryId) {
@@ -2580,12 +3332,8 @@
       if (!e) return;
       const sk = CORE_SKILLS[e.skillId];
       const txt = `${sk.name} (${formatShortDate(e.date)} · ${e.complexity || 'Common'}): ${e.detail ? e.detail + ' ' : ''}${e.draft}`;
-      navigator.clipboard?.writeText(txt).then(() => showToast('Brief Assessment summary copied'));
+      copyStringToClipboard(txt, 'Brief Assessment summary copied');
     };
-
-    function toggleSwapPicker(show) {
-      document.getElementById('swapPicker').style.display = show ? 'block' : 'none';
-    }
 
     function resetFormState() {
       state.form = {
@@ -2649,19 +3397,35 @@
       }
     });
 
-    document.getElementById('startObserveBtn').addEventListener('click', () => {
-      state.form.open = true;
-      toggleSwapPicker(false);
-      document.getElementById('focusIdleActions').style.display = 'none';
-      document.getElementById('observationForm').style.display = 'block';
-      renderBranchingSteps();
+    document.getElementById('modeBeforeBtn').addEventListener('click', () => setTodayMode('before'));
+    document.getElementById('modeAfterBtn').addEventListener('click', () => setTodayMode('after'));
+
+    document.getElementById('cloudUnlockBar').addEventListener('submit', async e => {
+      e.preventDefault();
+      const apiUrl = document.getElementById('unlockApiUrl').value.trim();
+      const token = document.getElementById('unlockToken').value;
+      if (!apiUrl || !token) {
+        showToast('Enter your Worker URL and Preceptor Token');
+        return;
+      }
+      state.config.apiUrl = apiUrl;
+      state.config.token = token;
+      await loadFromCloud();
     });
 
-    document.getElementById('cancelObserveBtn').addEventListener('click', resetFormState);
+    document.getElementById('dismissUnlockBtn').addEventListener('click', () => {
+      state.unlockDismissed = true;
+      renderToday();
+    });
 
-    document.getElementById('swapCardBtn').addEventListener('click', () => {
-      const picker = document.getElementById('swapPicker');
-      toggleSwapPicker(picker.style.display === 'none');
+    document.getElementById('startObserveBtn').addEventListener('click', () => {
+      setTodayMode('after');
+      document.getElementById('focusCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    document.getElementById('cancelObserveBtn').addEventListener('click', () => {
+      resetFormState();
+      setTodayMode('before');
     });
 
     document.getElementById('somethingElseBtn').addEventListener('click', () => openModal('otherModal'));
@@ -2720,9 +3484,18 @@
       };
       try {
         await persistEntry(entry);
+        const sk = CORE_SKILLS[entry.skillId];
+        state.lastSavedSummary = {
+          date: entry.date,
+          skillId: entry.skillId,
+          skillName: sk ? sk.name : entry.skillId,
+          draft: entry.draft,
+          casePrompt: sk ? sk.teachingCasePrompt : ''
+        };
         resetFormState();
         state.activeSkillId = null; // Allow recommendation engine to re-evaluate
         renderAll();
+        document.getElementById('postSaveWrapupSlot')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       } catch (err) {
         errBanner.textContent = err.message;
         errBanner.style.display = 'block';
@@ -2732,7 +3505,7 @@
     // Teaching Case & Exposure Actions
     document.getElementById('copyCasePromptBtn').addEventListener('click', () => {
       const txt = document.getElementById('suggestedCasePrompt').textContent;
-      navigator.clipboard?.writeText(txt).then(() => showToast('Teaching case prompt copied'));
+      copyStringToClipboard(txt, 'Teaching case prompt copied');
     });
 
     document.getElementById('assignCasePromptBtn').addEventListener('click', async () => {
@@ -2746,7 +3519,7 @@
           resolved: false
         });
         renderAll();
-      } catch (err) { alert(err.message); }
+      } catch (err) { showToast(err.message); }
     });
 
     document.getElementById('saveExposureBtn').addEventListener('click', async () => {
@@ -2757,7 +3530,7 @@
         await persistEntry({ type: 'exposure', date: state.clinicDate, tags });
         document.getElementById('exposureInput').value = '';
         renderAll();
-      } catch (err) { alert(err.message); }
+      } catch (err) { showToast(err.message); }
     });
 
     // Other Modal Tabs & Saves
@@ -2790,7 +3563,7 @@
 
     document.getElementById('saveOtherDomainBtn').addEventListener('click', async () => {
       const note = document.getElementById('otherDomainNote').value.trim();
-      if (!note) { alert('Please add a brief verb-based observation.'); return; }
+      if (!note) { showToast('Please add a brief verb-based observation.'); return; }
       try {
         await persistEntry({
           type: 'other_domain',
@@ -2806,12 +3579,12 @@
         document.getElementById('otherConcernCheck').checked = false;
         closeModal('otherModal');
         renderAll();
-      } catch (err) { alert(err.message); }
+      } catch (err) { showToast(err.message); }
     });
 
     document.getElementById('saveAwardBtn').addEventListener('click', async () => {
       const note = document.getElementById('awardNote').value.trim();
-      if (!note) { alert('Please describe the specific professionalism moment.'); return; }
+      if (!note) { showToast('Please describe the specific professionalism moment.'); return; }
       try {
         await persistEntry({
           type: 'award',
@@ -2822,18 +3595,18 @@
         document.getElementById('awardNote').value = '';
         closeModal('otherModal');
         renderAll();
-      } catch (err) { alert(err.message); }
+      } catch (err) { showToast(err.message); }
     });
 
     document.getElementById('saveCohortBtn').addEventListener('click', async () => {
       const note = document.getElementById('cohortNote').value.trim();
-      if (!note) { alert('Please note the cohort follow-up.'); return; }
+      if (!note) { showToast('Please note the cohort follow-up.'); return; }
       try {
         await persistEntry({ type: 'cohort', date: state.clinicDate, note });
         document.getElementById('cohortNote').value = '';
         closeModal('otherModal');
         renderAll();
-      } catch (err) { alert(err.message); }
+      } catch (err) { showToast(err.message); }
     });
 
     // Quarter Review Filters
