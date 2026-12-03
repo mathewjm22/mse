@@ -6,8 +6,10 @@ import { DurableObject } from "cloudflare:workers";
  * Storage: SQLite-backed Durable Object (CLINIC_LOG / ClinicLog)
  * Auth: Bearer token checked against Worker secret PRECEPTOR_TOKEN
  * Endpoints:
- *   GET  /api/entries?limit=500&offset=0
- *   POST /api/entries
+ *   GET    /api/entries?limit=500&offset=0
+ *   POST   /api/entries
+ *   PATCH  /api/entries/:id
+ *   DELETE /api/entries/:id
  */
 
 const MAX_BODY_BYTES = 64 * 1024; // 64 KB payload limit
@@ -114,6 +116,49 @@ export class ClinicLog extends DurableObject {
       deduplicated: cursor.rowsWritten === 0
     };
   }
+
+  /**
+   * Patch allowed mutable fields on an existing entry (e.g., discussed, resolved).
+   */
+  async patchEntry(id, updates) {
+    const existingRows = this.ctx.storage.sql
+      .exec(`SELECT payload FROM entries WHERE id = ?`, id)
+      .toArray();
+
+    if (!existingRows.length) {
+      return { ok: false, notFound: true };
+    }
+
+    const current = JSON.parse(existingRows[0].payload);
+    const allowedKeys = ["discussed", "resolved", "detail", "draft", "note", "concernFlag"];
+    const merged = { ...current };
+
+    for (const key of allowedKeys) {
+      if (Object.prototype.hasOwnProperty.call(updates, key)) {
+        merged[key] = updates[key];
+      }
+    }
+    merged.updatedAt = new Date().toISOString();
+
+    this.ctx.storage.sql.exec(
+      `UPDATE entries SET payload = ? WHERE id = ?`,
+      JSON.stringify(merged),
+      id
+    );
+
+    return { ok: true, entry: merged };
+  }
+
+  /**
+   * Permanently remove a single entry by ID.
+   */
+  async deleteEntry(id) {
+    const cursor = this.ctx.storage.sql.exec(
+      `DELETE FROM entries WHERE id = ?`,
+      id
+    );
+    return { ok: true, deleted: cursor.rowsWritten > 0 };
+  }
 }
 
 // ============================================================================
@@ -135,7 +180,7 @@ function buildCorsHeaders(request, env) {
 
   if (requestOrigin && allowedOrigin && requestOrigin === allowedOrigin) {
     headers.set("Access-Control-Allow-Origin", allowedOrigin);
-    headers.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+    headers.set("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS");
     headers.set("Access-Control-Allow-Headers", "Authorization, Content-Type");
     headers.set("Access-Control-Max-Age", "86400");
   }
@@ -220,12 +265,14 @@ export default {
       return new Response(null, { status: 204, headers: corsHeaders });
     }
 
-    // 2. Route Check (only /api/entries is served)
-    if (url.pathname !== "/api/entries") {
+    // 2. Route Check (/api/entries or /api/entries/:id)
+    const isCollectionRoute = url.pathname === "/api/entries";
+    const itemMatch = url.pathname.match(/^\/api\/entries\/([^/]+)$/);
+    if (!isCollectionRoute && !itemMatch) {
       return jsonResponse({ error: "Not found" }, 404, corsHeaders);
     }
 
-    // 3. Authenticate EVERY GET and POST request
+    // 3. Authenticate EVERY request
     if (!isAuthenticated(request, env)) {
       const unauthHeaders = new Headers(corsHeaders);
       unauthHeaders.set("WWW-Authenticate", 'Bearer realm="im-preceptor-api"');
@@ -236,40 +283,75 @@ export default {
     const stub = env.CLINIC_LOG.get(env.CLINIC_LOG.idFromName(STABLE_DO_NAME));
 
     try {
-      // GET /api/entries
-      if (request.method === "GET") {
-        const limitParam = url.searchParams.get("limit");
-        const offsetParam = url.searchParams.get("offset");
-        const result = await stub.listEntries(limitParam, offsetParam);
-        return jsonResponse(result, 200, corsHeaders);
+      // Collection routes: GET /api/entries, POST /api/entries
+      if (isCollectionRoute) {
+        if (request.method === "GET") {
+          const limitParam = url.searchParams.get("limit");
+          const offsetParam = url.searchParams.get("offset");
+          const result = await stub.listEntries(limitParam, offsetParam);
+          return jsonResponse(result, 200, corsHeaders);
+        }
+
+        if (request.method === "POST") {
+          const contentLength = Number(request.headers.get("Content-Length") || 0);
+          if (contentLength > MAX_BODY_BYTES) {
+            return jsonResponse({ error: "Payload too large (max 64 KB)." }, 413, corsHeaders);
+          }
+
+          const rawText = await request.text();
+          if (new TextEncoder().encode(rawText).byteLength > MAX_BODY_BYTES) {
+            return jsonResponse({ error: "Payload too large (max 64 KB)." }, 413, corsHeaders);
+          }
+
+          let parsed;
+          try {
+            parsed = JSON.parse(rawText);
+          } catch {
+            return jsonResponse({ error: "Invalid JSON body." }, 400, corsHeaders);
+          }
+
+          const validationError = validateEntry(parsed);
+          if (validationError) {
+            return jsonResponse({ error: validationError }, 400, corsHeaders);
+          }
+
+          const saved = await stub.saveEntry(parsed);
+          return jsonResponse(saved, saved.deduplicated ? 200 : 201, corsHeaders);
+        }
+
+        return jsonResponse({ error: "Method not allowed" }, 405, corsHeaders);
       }
 
-      // POST /api/entries
-      if (request.method === "POST") {
-        const contentLength = Number(request.headers.get("Content-Length") || 0);
-        if (contentLength > MAX_BODY_BYTES) {
-          return jsonResponse({ error: "Payload too large (max 64 KB)." }, 413, corsHeaders);
-        }
+      // Item routes: PATCH /api/entries/:id, DELETE /api/entries/:id
+      const entryId = decodeURIComponent(itemMatch[1]);
+      if (!entryId || entryId.length > 128) {
+        return jsonResponse({ error: "Invalid entry ID." }, 400, corsHeaders);
+      }
 
+      if (request.method === "PATCH") {
         const rawText = await request.text();
         if (new TextEncoder().encode(rawText).byteLength > MAX_BODY_BYTES) {
-          return jsonResponse({ error: "Payload too large (max 64 KB)." }, 413, corsHeaders);
+          return jsonResponse({ error: "Payload too large." }, 413, corsHeaders);
         }
-
         let parsed;
         try {
           parsed = JSON.parse(rawText);
         } catch {
           return jsonResponse({ error: "Invalid JSON body." }, 400, corsHeaders);
         }
-
-        const validationError = validateEntry(parsed);
-        if (validationError) {
-          return jsonResponse({ error: validationError }, 400, corsHeaders);
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+          return jsonResponse({ error: "Patch payload must be a JSON object." }, 400, corsHeaders);
         }
+        const patched = await stub.patchEntry(entryId, parsed);
+        if (patched.notFound) {
+          return jsonResponse({ error: "Entry not found." }, 404, corsHeaders);
+        }
+        return jsonResponse(patched, 200, corsHeaders);
+      }
 
-        const saved = await stub.saveEntry(parsed);
-        return jsonResponse(saved, saved.deduplicated ? 200 : 201, corsHeaders);
+      if (request.method === "DELETE") {
+        const result = await stub.deleteEntry(entryId);
+        return jsonResponse(result, 200, corsHeaders);
       }
 
       return jsonResponse({ error: "Method not allowed" }, 405, corsHeaders);
