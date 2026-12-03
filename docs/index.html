@@ -657,6 +657,26 @@
       font-weight: 600;
       box-shadow: 0 2px 8px rgba(13, 115, 107, 0.25);
     }
+    .context-box-wrap {
+      margin-top: 14px;
+      padding: 14px 15px;
+      background: #f8fbfa;
+      border: 1px solid var(--accent-border);
+      border-radius: 12px;
+    }
+    .helper-chip {
+      font-family: var(--font);
+      font-size: 0.76rem;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .helper-chip:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
 
     /* Inputs & Textareas */
     textarea, input[type="text"], input[type="password"], input[type="url"], input[type="number"], select {
@@ -1178,14 +1198,7 @@
             </div>
 
             <label class="step-label" for="feedbackDraftInput">Suggested student-facing feedback (editable)</label>
-            <textarea id="feedbackDraftInput" placeholder="Deterministic draft will appear here..."></textarea>
-
-            <div style="margin-top: 10px;">
-              <button class="btn btn-sm btn-ghost" id="toggleDetailBtn" type="button">+ Add a specific example / detail</button>
-              <div id="detailInputWrap" style="display:none; margin-top: 6px;">
-                <input type="text" id="specificDetailInput" placeholder="e.g., Patient with dyspnea; student asked to check JVP and lung bases..." />
-              </div>
-            </div>
+            <textarea id="feedbackDraftInput" placeholder="Deterministic draft will appear here — or write your own feedback directly..."></textarea>
 
             <label class="checkbox-row">
               <input type="checkbox" id="discussedCheckbox" />
@@ -1764,6 +1777,14 @@
       unknown: 'Could not judge / No opportunity'
     };
 
+    const COMPLEXITY_FACTORS = [
+      'Interacting comorbidities',
+      'Diagnostic uncertainty',
+      'Psychosocial / cost barriers',
+      'Multiple concerns in 1 visit',
+      'Undifferentiated presentation'
+    ];
+
     const COMMON_IM_TAGS = ['Hypertension', 'Diabetes (T2DM)', 'Hyperlipidemia', 'Anemia', 'CHF', 'COPD / Asthma', 'Dyspnea', 'Chest Pain', 'CKD', 'Thyroid Disease', 'Back Pain', 'Depression / Anxiety', 'Preventive Care'];
 
     const SKILL_ICONS = {
@@ -1890,6 +1911,7 @@
       form: {
         modality: null,
         complexity: 'common',
+        contextNote: '',
         answers: {},
         userEditedDraft: false,
         lastAutoDraft: '',
@@ -2138,7 +2160,6 @@
     }
 
     function getSuggestedSkillId() {
-      // 1. Recheck an open goal (most recent observation still needed prompting/substantial input)
       const obsAll = state.entries
         .filter(e => e.type === 'observation' && e.supportLevel && e.supportLevel !== 'unknown')
         .sort((a, b) => b.date.localeCompare(a.date));
@@ -2150,13 +2171,11 @@
         }
       }
 
-      // 2. Otherwise pick the first core skill with 0 logged qualifying observations
       for (const sid of SKILL_ORDER) {
         const count = getSkillObservations(sid).filter(o => o.supportLevel !== 'unknown').length;
         if (count === 0) return sid;
       }
 
-      // 3. Otherwise rotate to the skill logged longest ago
       let oldestSkill = SKILL_ORDER[0];
       let oldestDate = '9999-99-99';
       for (const sid of SKILL_ORDER) {
@@ -2197,7 +2216,6 @@
 
     function computeDraftAndSupport() {
       const sid = state.selectedSkillId;
-      const skill = CORE_SKILLS[sid];
       const mod = state.form.modality;
       const a = state.form.answers;
       const comp = state.form.complexity === 'complex' ? 'in a complex/undifferentiated visit' : 'in a straightforward visit';
@@ -2487,6 +2505,16 @@
       return { ready: false, draft: '', nextAction: '', supportLevel: 'unknown' };
     }
 
+    function getContextPlaceholder(mod, complexity) {
+      if (mod === 'case_exercise') {
+        return 'e.g., Teaching case on 68yo with subacute dyspnea & elevated BNP; student worked through a 3-item differential and initial workup...';
+      }
+      if (complexity === 'complex') {
+        return 'e.g., Undifferentiated fatigue with interacting comorbidities and cost barriers; jot down what made this visit complex and what you noticed...';
+      }
+      return 'e.g., 54yo with persistent cough; jot down any specific moments, wording, or clinical details you want remembered for OASIS...';
+    }
+
     function renderBranchingForm() {
       const sid = state.selectedSkillId;
       const skill = CORE_SKILLS[sid];
@@ -2508,10 +2536,22 @@
         // Common vs. Complex toggle (maps directly to OASIS Q5-Q18)
         html += `
           <div class="step-block">
-            <span class="step-label">Encounter complexity (OASIS Common vs. Complex split)</span>
+            <span class="step-label">Encounter complexity <span class="small" style="font-weight:400;">(maps directly to OASIS Common vs. Complex questions)</span></span>
             <div class="chip-group">
               <button type="button" class="choice-chip ${state.form.complexity === 'common' ? 'selected' : ''}" data-action="set-complexity" data-val="common">Common / Straightforward</button>
-              <button type="button" class="choice-chip ${state.form.complexity === 'complex' ? 'selected' : ''}" data-action="set-complexity" data-val="complex">Medically / Socially Complex or Undifferentiated</button>
+              <button type="button" class="choice-chip ${state.form.complexity === 'complex' ? 'selected' : ''}" data-action="set-complexity" data-val="complex">Complex / Undifferentiated</button>
+            </div>
+
+            <div class="context-box-wrap">
+              <label class="field-label" for="contextNoteInput" style="color:var(--text); margin-bottom:5px;">
+                Discuss what happened / clinical context <span class="small" style="font-weight:400;">(optional — flows into your OASIS eye-witness narrative)</span>
+              </label>
+              ${state.form.complexity === 'complex' ? `
+                <div class="chip-group" style="margin-bottom:8px;">
+                  ${COMPLEXITY_FACTORS.map(f => `<button type="button" class="helper-chip" data-action="append-context" data-val="${esc(f)}">+ ${esc(f)}</button>`).join('')}
+                </div>
+              ` : ''}
+              <textarea id="contextNoteInput" style="min-height:76px; background:var(--surface);" placeholder="${esc(getContextPlaceholder(mod, state.form.complexity))}">${esc(state.form.contextNote)}</textarea>
             </div>
           </div>`;
 
@@ -2641,6 +2681,15 @@
 
       container.innerHTML = html;
 
+      // Wire inline context textarea (updates state without losing cursor focus)
+      const ctxEl = document.getElementById('contextNoteInput');
+      if (ctxEl) {
+        ctxEl.addEventListener('input', () => {
+          state.form.contextNote = ctxEl.value;
+          syncDraftSection();
+        });
+      }
+
       // Wire volume inputs for History
       const oppsEl = document.getElementById('histOpps');
       const qualEl = document.getElementById('histQual');
@@ -2665,20 +2714,23 @@
       const draftSection = document.getElementById('draftSection');
       const draftInput = document.getElementById('feedbackDraftInput');
       const conflictBanner = document.getElementById('draftConflictBanner');
+      const hasFreeText = (state.form.contextNote || '').trim().length > 0;
 
-      if (!res.ready) {
+      if (!res.ready && !hasFreeText) {
         draftSection.style.display = 'none';
         return;
       }
 
       draftSection.style.display = 'block';
-      if (state.form.userEditedDraft && state.form.lastAutoDraft && res.draft !== state.form.lastAutoDraft) {
-        state.form.conflictVisible = true;
-        conflictBanner.style.display = 'block';
-      } else if (!state.form.userEditedDraft) {
-        draftInput.value = res.draft;
-        state.form.lastAutoDraft = res.draft;
-        conflictBanner.style.display = 'none';
+      if (res.ready) {
+        if (state.form.userEditedDraft && state.form.lastAutoDraft && res.draft !== state.form.lastAutoDraft) {
+          state.form.conflictVisible = true;
+          conflictBanner.style.display = 'block';
+        } else if (!state.form.userEditedDraft) {
+          draftInput.value = res.draft;
+          state.form.lastAutoDraft = res.draft;
+          conflictBanner.style.display = 'none';
+        }
       }
     }
 
@@ -2985,8 +3037,8 @@
                 ${e.concernFlag ? '<span class="badge badge-amber">Concern flagged</span>' : ''}
               </div>
             </div>
-            <div class="small" style="color:var(--text-secondary); margin-bottom:8px;">${esc(body)}</div>
-            ${e.detail ? `<div class="small" style="margin-bottom:8px;"><em>Detail: ${esc(e.detail)}</em></div>` : ''}
+            ${body ? `<div class="small" style="color:var(--text-secondary); margin-bottom:6px;">${esc(body)}</div>` : ''}
+            ${e.detail ? `<div class="small" style="margin-bottom:8px; color:var(--text);"><strong>Context:</strong> ${esc(e.detail)}</div>` : ''}
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               ${canToggleDiscussed ? `<button type="button" class="btn btn-sm btn-ghost" onclick="toggleDiscussed('${e.id}')">${e.discussed ? 'Unmark discussed' : 'Mark discussed'}</button>` : ''}
               ${isConfirming
@@ -3052,7 +3104,8 @@
                 <div class="badge badge-evidence" style="margin-bottom:6px;">Dated Observed Evidence</div>
                 ${obs.length ? obs.map(o => `
                   <div style="margin-bottom:6px; padding-bottom:6px; border-bottom:1px solid var(--border);">
-                    <strong>${formatShortDate(o.date)}</strong> (${esc(o.modality.replace(/_/g, ' '))} · ${esc(o.complexity || 'common')}): ${esc(o.draft)}
+                    <strong>${formatShortDate(o.date)}</strong> (${esc(o.modality.replace(/_/g, ' '))} · ${esc(o.complexity || 'common')}): ${esc(o.draft || o.detail)}
+                    ${o.draft && o.detail ? `<div class="small" style="margin-top:2px;"><em>Context: ${esc(o.detail)}</em></div>` : ''}
                   </div>`).join('') : '<span class="small">No dated observations logged yet.</span>'}
               </div>
             </div>
@@ -3102,11 +3155,14 @@
       const mod = obs.modality.replace(/_/g, ' ');
       const comp = obs.complexity === 'complex' ? 'complex/undifferentiated' : 'common';
       const sup = SUPPORT_LEVEL_LABELS[obs.supportLevel] || 'observed';
-      const detail = obs.detail ? ` (${obs.detail})` : '';
+      const detailSentence = obs.detail ? ` Specifically: ${obs.detail.replace(/\.$/, '')}.` : '';
       if (obs.supportLevel === 'unknown') {
+        if (obs.detail) {
+          return `On ${formatShortDate(obs.date)} (${mod}, ${comp} visit), regarding ${sName.toLowerCase()}: ${obs.detail.replace(/\.$/, '')}.`;
+        }
         return `On ${formatShortDate(obs.date)}, ${sName.toLowerCase()} was not directly judged (${mod}).`;
       }
-      return `On ${formatShortDate(obs.date)} (${mod}, ${comp} visit), the student demonstrated ${sName.toLowerCase()} at the "${sup}" level${detail}.`;
+      return `On ${formatShortDate(obs.date)} (${mod}, ${comp} visit), the student demonstrated ${sName.toLowerCase()} at the "${sup}" level.${detailSentence}`;
     }
 
     function buildSupervisionStrip(obsList, skillLabel) {
@@ -3387,14 +3443,13 @@
       state.form = {
         modality: null,
         complexity: 'common',
+        contextNote: '',
         answers: {},
         userEditedDraft: false,
         lastAutoDraft: '',
         conflictVisible: false
       };
       document.getElementById('feedbackDraftInput').value = '';
-      document.getElementById('specificDetailInput').value = '';
-      document.getElementById('detailInputWrap').style.display = 'none';
       document.getElementById('discussedCheckbox').checked = false;
       document.getElementById('concernCheckbox').checked = false;
       document.getElementById('saveErrorBanner').style.display = 'none';
@@ -3454,12 +3509,25 @@
         if (action === 'set-modality') {
           state.form.modality = btn.dataset.val;
           state.form.answers = {};
+          renderBranchingForm();
         } else if (action === 'set-complexity') {
           state.form.complexity = btn.dataset.val;
+          renderBranchingForm();
         } else if (action === 'set-ans') {
           state.form.answers[btn.dataset.key] = btn.dataset.val;
+          renderBranchingForm();
+        } else if (action === 'append-context') {
+          const factor = btn.dataset.val;
+          const cur = (state.form.contextNote || '').trim();
+          const updated = cur ? (cur.includes(factor) ? cur : `${cur}; ${factor}`) : `${factor}: `;
+          state.form.contextNote = updated;
+          const ctxEl = document.getElementById('contextNoteInput');
+          if (ctxEl) {
+            ctxEl.value = updated;
+            ctxEl.focus();
+          }
+          syncDraftSection();
         }
-        renderBranchingForm();
       });
 
       // Draft Editing & Conflict Resolution
@@ -3478,23 +3546,21 @@
         state.form.lastAutoDraft = res.draft;
         document.getElementById('draftConflictBanner').style.display = 'none';
       });
-      document.getElementById('toggleDetailBtn').addEventListener('click', () => {
-        const wrap = document.getElementById('detailInputWrap');
-        wrap.style.display = wrap.style.display === 'none' ? 'block' : 'none';
-      });
 
       // Save Observation
       document.getElementById('saveObservationBtn').addEventListener('click', async () => {
         const errBanner = document.getElementById('saveErrorBanner');
         errBanner.style.display = 'none';
         const res = computeDraftAndSupport();
-        if (!res.ready) {
-          errBanner.textContent = 'Please complete the branching selections above before saving.';
+        const detail = (state.form.contextNote || '').trim();
+        const customDraft = document.getElementById('feedbackDraftInput').value.trim();
+
+        if (!res.ready && !detail && !customDraft) {
+          errBanner.textContent = 'Please complete the selections above or jot down a note before saving.';
           errBanner.style.display = 'block';
           return;
         }
-        const draftText = document.getElementById('feedbackDraftInput').value.trim() || res.draft;
-        const detail = document.getElementById('specificDetailInput').value.trim();
+        const draftText = customDraft || res.draft || detail;
         const discussed = document.getElementById('discussedCheckbox').checked;
         const concernFlag = document.getElementById('concernCheckbox').checked;
 
@@ -3507,9 +3573,9 @@
           modality: state.form.modality,
           complexity: state.form.complexity,
           answers: { ...state.form.answers },
-          supportLevel: res.supportLevel,
+          supportLevel: res.ready ? res.supportLevel : 'unknown',
           draft: draftText,
-          nextAction: res.nextAction,
+          nextAction: res.nextAction || '',
           detail,
           discussed,
           concernFlag,
