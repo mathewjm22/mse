@@ -1369,7 +1369,7 @@
 
       <div class="divider"></div>
       <div class="eyebrow-muted">Cloudflare Worker Sync (Optional)</div>
-      <p class="small" style="margin: 4px 0 10px;">Your <code>PRECEPTOR_TOKEN</code> is held strictly in page memory—never written to localStorage or URLs. When connected, saves require a confirmed server response (no silent local fallback).</p>
+      <p class="small" style="margin: 4px 0 10px;">Your public Worker URL is remembered in this browser; your <code>PRECEPTOR_TOKEN</code> is held strictly in page memory and never written to localStorage or URLs. When connected, saves require a confirmed server response.</p>
 
       <div style="margin-bottom: 10px;">
         <label class="field-label" for="cfgApiUrl">Worker API Base URL (e.g., https://im-preceptor.your-subdomain.workers.dev)</label>
@@ -1641,6 +1641,24 @@
     // Optional: Paste your public Cloudflare Worker URL here (e.g., "https://im-preceptor-api.your-subdomain.workers.dev")
     // so you never have to re-type it. Never put PRECEPTOR_TOKEN in this file!
     const DEFAULT_API_URL = '';
+    const API_URL_STORAGE_KEY = 'im_preceptor_public_api_url';
+
+    function getSavedPublicApiUrl() {
+      try {
+        return localStorage.getItem(API_URL_STORAGE_KEY) || DEFAULT_API_URL;
+      } catch {
+        return DEFAULT_API_URL;
+      }
+    }
+
+    function savePublicApiUrl(url) {
+      try {
+        if (url) localStorage.setItem(API_URL_STORAGE_KEY, url);
+        else localStorage.removeItem(API_URL_STORAGE_KEY);
+      } catch {
+        // Ignore storage errors in restricted contexts
+      }
+    }
 
     let state = {
       config: {
@@ -1649,7 +1667,7 @@
         startDate: '2026-09-01',
         febDate: '2027-02-15',
         augDate: '2027-08-15',
-        apiUrl: DEFAULT_API_URL,
+        apiUrl: getSavedPublicApiUrl(),
         token: '' // In-memory only!
       },
       clinicDate: '2026-12-02',
@@ -2333,7 +2351,6 @@
 
       // Recent Entries
       renderRecentEntries();
-    }
     }
 
     function renderBranchingSteps() {
@@ -3115,6 +3132,7 @@
         document.getElementById('connectionPill').classList.remove('cloud');
         return;
       }
+      savePublicApiUrl(state.config.apiUrl);
       statusEl.textContent = 'Connecting to Cloudflare Worker...';
       try {
         const res = await fetch(`${state.config.apiUrl.replace(/\/$/, '')}/api/entries`, {
@@ -3629,6 +3647,7 @@
       state.config.augDate = document.getElementById('cfgAugDate').value || '2027-08-15';
       state.config.apiUrl = document.getElementById('cfgApiUrl').value.trim();
       state.config.token = document.getElementById('cfgToken').value;
+      savePublicApiUrl(state.config.apiUrl);
       await loadFromCloud();
       renderAll();
       if (!state.config.apiUrl) closeModal('settingsModal');
