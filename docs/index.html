@@ -1040,6 +1040,98 @@
       background: #fafcfb;
       margin-bottom: 10px;
     }
+
+    /* Unshared Feedback Quiet Reminder */
+    .unshared-banner {
+      background: #f8fbfa;
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid #2c6e8a;
+      border-radius: 12px;
+      padding: 11px 15px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Voice Dictation Button */
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .label-row .step-label,
+    .label-row .field-label { margin-bottom: 0; }
+    .dictate-btn {
+      font-family: var(--font);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+    .dictate-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    .dictate-btn.listening {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-text);
+      box-shadow: 0 0 0 3px rgba(161, 38, 38, 0.12);
+    }
+
+    /* Editable OASIS Narrative Box & Word Counter */
+    .narrative-textarea {
+      width: 100%;
+      min-height: 118px;
+      background: #fbfdfc;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 13px 15px;
+      font-family: var(--font);
+      font-size: 0.9rem;
+      line-height: 1.58;
+      color: var(--text);
+      resize: vertical;
+    }
+    .word-count-badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--slate-pill);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+    .word-count-badge.good {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent-border);
+    }
+    .edit-inline-box {
+      margin-top: 8px;
+      padding: 11px 12px;
+      background: var(--surface);
+      border: 1px solid var(--accent-border);
+      border-radius: 10px;
+    }
+
+    @media print {
+      body { background: #fff !important; }
+      .topbar, .unlock-bar, .btn, .icon-btn, .review-controls, .benchmark-peek summary, .success-toast { display: none !important; }
+      .card, .card-soft { box-shadow: none !important; border: 1px solid #ccc !important; break-inside: avoid; }
+      .narrative-textarea { border: none !important; padding: 0 !important; background: #fff !important; }
+    }
   </style>
 </head>
 <body>
@@ -1129,6 +1221,9 @@
         </button>
       </div>
 
+      <!-- Unshared Feedback Reminder (Before Clinic) -->
+      <div id="unsharedFeedbackSlot"></div>
+
       <!-- Last Week's Takeaway Banner -->
       <div id="lastTakeawaySlot"></div>
 
@@ -1194,10 +1289,10 @@
               <div class="btn-row" style="margin-top:8px;">
                 <button class="btn btn-sm" id="regenDraftBtn" type="button">Update draft to match answers</button>
                 <button class="btn btn-sm btn-ghost" id="keepEditBtn" type="button">Keep my edited text</button>
-              </div>
+            <div class="label-row">
+              <label class="step-label" for="feedbackDraftInput">Suggested student-facing feedback (editable)</label>
+              <button type="button" class="dictate-btn" data-dictate-for="feedbackDraftInput">🎙️ Dictate</button>
             </div>
-
-            <label class="step-label" for="feedbackDraftInput">Suggested student-facing feedback (editable)</label>
             <textarea id="feedbackDraftInput" placeholder="Deterministic draft will appear here — or write your own feedback directly..."></textarea>
 
             <label class="checkbox-row">
@@ -1293,13 +1388,13 @@
             <div class="eyebrow">ASSESSMENT EVIDENCE ASSEMBLER</div>
             <h1>Quarter &amp; OASIS Review</h1>
           </div>
-          <span class="badge badge-evidence">Preceptor selects final OASIS ratings</span>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <span class="badge badge-evidence">Preceptor selects final OASIS ratings</span>
+            <button type="button" class="btn btn-sm" onclick="downloadJsonBackup()">Download backup</button>
+            <button type="button" class="btn btn-sm" onclick="printReview()">Print / PDF</button>
+          </div>
         </div>
-        <p class="muted">Drafts third-person, verb-based eye-witness narratives directly from your dated observations. Expand any section to verify the exact source records.</p>
-
-        <div class="review-controls">
-          <div>
-            <label class="field-label" for="reviewPreset">Reporting Window</label>
+        <p class="muted">Drafts third-person, verb-based eye-witness narratives directly from your dated observations. Edit any box directly before copying into OASIS.</p>
             <select id="reviewPreset">
               <option value="all">Full Academic Year</option>
               <option value="midyear">Midyear Window (Start → Feb)</option>
@@ -1395,7 +1490,10 @@
           <div class="small" style="margin-top:4px;">OASIS requires a specific comment for <em>Not consistently</em> and <em>Exemplary</em>.</div>
         </div>
         <div style="margin-bottom: 10px;">
-          <label class="field-label" for="otherDomainNote">What did you observe? (Use verbs, not adjectives)</label>
+          <div class="label-row">
+            <label class="field-label" for="otherDomainNote">What did you observe? (Use verbs, not adjectives)</label>
+            <button type="button" class="dictate-btn" data-dictate-for="otherDomainNote">🎙️ Dictate</button>
+          </div>
           <textarea id="otherDomainNote" placeholder="e.g., When patient mentioned cost barriers for inhalers, student proposed a generic alternative and checked pharmacy pricing."></textarea>
         </div>
         <label class="checkbox-row">
@@ -1423,7 +1521,10 @@
           </div>
         </div>
         <div style="margin-bottom:10px;">
-          <label class="field-label" for="awardNote">Specific story demonstrating exemplary professionalism</label>
+          <div class="label-row">
+            <label class="field-label" for="awardNote">Specific story demonstrating exemplary professionalism</label>
+            <button type="button" class="dictate-btn" data-dictate-for="awardNote">🎙️ Dictate</button>
+          </div>
           <textarea id="awardNote" placeholder="Describe the concrete action that built trust, showed advocacy, or modeled introspection..."></textarea>
         </div>
         <div class="btn-row">
@@ -1434,7 +1535,10 @@
       <div id="otherTabCohort" style="display:none;">
         <p class="small" style="margin-bottom:10px;">Tracks outside-clinic continuity (lab follow-up calls, portal coordination, ED/inpatient/consult visits) to inform OASIS Q31.</p>
         <div style="margin-bottom:10px;">
-          <label class="field-label" for="cohortNote">What cohort follow-up occurred?</label>
+          <div class="label-row">
+            <label class="field-label" for="cohortNote">What cohort follow-up occurred?</label>
+            <button type="button" class="dictate-btn" data-dictate-for="cohortNote">🎙️ Dictate</button>
+          </div>
           <textarea id="cohortNote" placeholder="e.g., Followed up A1c result for longitudinal diabetes patient, drafted plan with me, and called patient to review next steps."></textarea>
         </div>
         <div class="btn-row">
@@ -1529,6 +1633,7 @@
 
       <div class="btn-row">
         <button class="btn btn-primary" id="saveSettingsBtn" type="button">Save settings &amp; connect</button>
+        <button class="btn" type="button" onclick="downloadJsonBackup()">Download JSON backup</button>
         <button class="btn" id="clearDemoBtn" type="button">Start blank (clear demo data)</button>
         <button class="btn btn-ghost" id="reloadDemoBtn" type="button">Load fictional demo data</button>
       </div>
@@ -1891,19 +1996,43 @@
       try { return localStorage.getItem('im_preceptor_api_url') || DEFAULT_API_URL; } catch { return DEFAULT_API_URL; }
     })();
 
+    const savedConfig = (() => {
+      try {
+        const raw = localStorage.getItem('im_preceptor_config');
+        return raw ? JSON.parse(raw) : {};
+      } catch {
+        return {};
+      }
+    })();
+
+    function getTodayLocalIso() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function saveConfigLocally() {
+      try {
+        localStorage.setItem('im_preceptor_config', JSON.stringify(state.config));
+        localStorage.setItem('im_preceptor_api_url', state.config.apiUrl || '');
+      } catch {}
+    }
+
     const state = {
       config: {
-        studentId: 'LIC-2026-A',
-        setting: 'Telemedicine-Primary',
-        startDate: '2026-09-01',
-        febDate: '2027-02-15',
-        augDate: '2027-08-15',
-        apiUrl: savedApiUrl
+        studentId: savedConfig.studentId || 'LIC-2026-A',
+        setting: savedConfig.setting || 'Telemedicine-Primary',
+        startDate: savedConfig.startDate || '2026-09-01',
+        febDate: savedConfig.febDate || '2027-02-15',
+        augDate: savedConfig.augDate || '2027-08-15',
+        apiUrl: savedConfig.apiUrl || savedApiUrl
       },
       token: '', // Strictly in-memory only
       cloudConnected: false,
       unlockDismissed: false,
-      clinicDate: '2026-12-02',
+      clinicDate: getTodayLocalIso(),
       clinicMode: 'before', // 'before' | 'after'
       activeView: 'today',
       selectedSkillId: 'physical_exam',
@@ -1920,12 +2049,94 @@
       customCasePrompt: null,
       lastSavedWrapup: null,
       confirmDeleteId: null,
+      editingEntryId: null,
       entries: getDemoEntries()
     };
 
     // =========================================================================
-    // 3. UTILITIES (DATES, PHASES, CLIPBOARD, TOAST, ESCAPING)
+    // 3. UTILITIES (DATES, PHASES, SPEECH DICTATION, CLIPBOARD, TOAST)
     // =========================================================================
+    const SpeechRecClass = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+    let activeRecognition = null;
+    let activeDictateBtn = null;
+
+    function supportsSpeech() {
+      return Boolean(SpeechRecClass);
+    }
+
+    function dictateButtonHtml(targetId) {
+      if (!supportsSpeech()) return '';
+      return `<button type="button" class="dictate-btn" data-dictate-for="${esc(targetId)}">🎙️ Dictate</button>`;
+    }
+
+    function stopDictation() {
+      if (activeRecognition) {
+        try { activeRecognition.stop(); } catch {}
+        activeRecognition = null;
+      }
+      if (activeDictateBtn) {
+        activeDictateBtn.classList.remove('listening');
+        activeDictateBtn.textContent = '🎙️ Dictate';
+        activeDictateBtn = null;
+      }
+    }
+
+    function toggleDictation(targetId, btn) {
+      if (!SpeechRecClass) {
+        showToast('Voice dictation is not supported in this browser');
+        return;
+      }
+      if (activeDictateBtn === btn) {
+        stopDictation();
+        return;
+      }
+      stopDictation();
+
+      const target = document.getElementById(targetId);
+      if (!target) return;
+
+      try {
+        const rec = new SpeechRecClass();
+        rec.lang = 'en-US';
+        rec.interimResults = false;
+        rec.continuous = false;
+
+        activeRecognition = rec;
+        activeDictateBtn = btn;
+        btn.classList.add('listening');
+        btn.textContent = '⏹ Listening...';
+
+        rec.onresult = (event) => {
+          const transcript = Array.from(event.results)
+            .map(r => r[0]?.transcript || '')
+            .join(' ')
+            .trim();
+          if (transcript) {
+            const cur = target.value.trim();
+            target.value = cur ? `${cur} ${transcript}` : transcript;
+            target.dispatchEvent(new Event('input', { bubbles: true }));
+            showToast('Dictation added');
+          }
+        };
+        rec.onerror = (e) => {
+          if (e.error !== 'aborted') {
+            showToast(`Dictation stopped (${e.error})`);
+          }
+          stopDictation();
+        };
+        rec.onend = () => stopDictation();
+        rec.start();
+      } catch {
+        stopDictation();
+        showToast('Could not start microphone');
+      }
+    }
+
+    function countWords(text) {
+      const cleaned = String(text || '').trim();
+      return cleaned ? cleaned.split(/\s+/).length : 0;
+    }
+
     function esc(str) {
       return String(str || '')
         .replace(/&/g, '&amp;')
@@ -2090,7 +2301,7 @@
 
       state.config.apiUrl = cleanUrl;
       state.token = token;
-      try { localStorage.setItem('im_preceptor_api_url', cleanUrl); } catch {}
+      saveConfigLocally();
 
       if (statusEl) statusEl.textContent = 'Connecting to Cloudflare Worker...';
       try {
@@ -2543,9 +2754,12 @@
             </div>
 
             <div class="context-box-wrap">
-              <label class="field-label" for="contextNoteInput" style="color:var(--text); margin-bottom:5px;">
-                Discuss what happened / clinical context <span class="small" style="font-weight:400;">(optional — flows into your OASIS eye-witness narrative)</span>
-              </label>
+              <div class="label-row">
+                <label class="field-label" for="contextNoteInput" style="color:var(--text);">
+                  Discuss what happened / clinical context <span class="small" style="font-weight:400;">(optional — flows into OASIS narrative)</span>
+                </label>
+                ${dictateButtonHtml('contextNoteInput')}
+              </div>
               ${state.form.complexity === 'complex' ? `
                 <div class="chip-group" style="margin-bottom:8px;">
                   ${COMPLEXITY_FACTORS.map(f => `<button type="button" class="helper-chip" data-action="append-context" data-val="${esc(f)}">+ ${esc(f)}</button>`).join('')}
@@ -2759,6 +2973,35 @@
       document.getElementById('modeBeforeBtn').setAttribute('aria-selected', String(isBefore));
       document.getElementById('modeAfterBtn').classList.toggle('active', !isBefore);
       document.getElementById('modeAfterBtn').setAttribute('aria-selected', String(!isBefore));
+
+      // Unshared Feedback Reminder (Before Clinic only)
+      const unsharedSlot = document.getElementById('unsharedFeedbackSlot');
+      const unsharedList = state.entries
+        .filter(e => (e.type === 'observation' || e.type === 'other_domain') && !e.discussed && e.supportLevel !== 'unknown')
+        .sort((a, b) => b.date.localeCompare(a.date));
+
+      if (isBefore && unsharedList.length > 0) {
+        const latestU = unsharedList[0];
+        const uLabel = latestU.type === 'observation'
+          ? (CORE_SKILLS[latestU.skillId]?.name || latestU.skillId)
+          : (OTHER_DOMAIN_LABELS[latestU.domain] || latestU.domain);
+        const extra = unsharedList.length > 1 ? ` (+${unsharedList.length - 1} more)` : '';
+        const snippet = (latestU.draft || latestU.note || '').slice(0, 110);
+
+        unsharedSlot.innerHTML = `
+          <div class="unshared-banner">
+            <div style="flex:1; min-width:220px;">
+              <div class="eyebrow-muted" style="color:#2c6e8a;">UNSHARED FEEDBACK FROM ${formatShortDate(latestU.date)} · ${esc(uLabel)}${esc(extra)}</div>
+              <div class="small" style="color:var(--text-secondary); margin-top:2px;">“${esc(snippet)}${(latestU.draft || latestU.note || '').length > 110 ? '…' : ''}”</div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm btn-primary" onclick="toggleDiscussed('${latestU.id}')">Mark discussed</button>
+              <button type="button" class="btn btn-sm" onclick="jumpToRecent()">View</button>
+            </div>
+          </div>`;
+      } else {
+        unsharedSlot.innerHTML = '';
+      }
 
       // Last Week's Takeaway Banner
       const takeawaySlot = document.getElementById('lastTakeawaySlot');
@@ -3024,7 +3267,35 @@
         }
 
         const isConfirming = state.confirmDeleteId === e.id;
+        const isEditing = state.editingEntryId === e.id;
         const canToggleDiscussed = e.type === 'observation' || e.type === 'other_domain';
+        const canEdit = e.type === 'observation' || e.type === 'other_domain' || e.type === 'award' || e.type === 'cohort';
+
+        const editFormHtml = isEditing ? `
+          <div class="edit-inline-box">
+            ${e.type === 'observation' ? `
+              <div class="label-row">
+                <label class="field-label" for="edit-draft-${e.id}">Feedback draft</label>
+                ${dictateButtonHtml(`edit-draft-${e.id}`)}
+              </div>
+              <textarea id="edit-draft-${e.id}" style="min-height:72px; margin-bottom:8px;">${esc(e.draft || '')}</textarea>
+              <div class="label-row">
+                <label class="field-label" for="edit-detail-${e.id}">Clinical context / specific example</label>
+                ${dictateButtonHtml(`edit-detail-${e.id}`)}
+              </div>
+              <textarea id="edit-detail-${e.id}" style="min-height:60px;">${esc(e.detail || '')}</textarea>
+            ` : `
+              <div class="label-row">
+                <label class="field-label" for="edit-note-${e.id}">Observation note</label>
+                ${dictateButtonHtml(`edit-note-${e.id}`)}
+              </div>
+              <textarea id="edit-note-${e.id}" style="min-height:72px;">${esc(e.note || '')}</textarea>
+            `}
+            <div class="btn-row" style="margin-top:8px;">
+              <button type="button" class="btn btn-sm btn-primary" onclick="saveInlineEdit('${e.id}')">Save changes</button>
+              <button type="button" class="btn btn-sm btn-ghost" onclick="cancelInlineEdit()">Cancel</button>
+            </div>
+          </div>` : '';
 
         return `
           <div class="recent-item">
@@ -3037,15 +3308,18 @@
                 ${e.concernFlag ? '<span class="badge badge-amber">Concern flagged</span>' : ''}
               </div>
             </div>
-            ${body ? `<div class="small" style="color:var(--text-secondary); margin-bottom:6px;">${esc(body)}</div>` : ''}
-            ${e.detail ? `<div class="small" style="margin-bottom:8px; color:var(--text);"><strong>Context:</strong> ${esc(e.detail)}</div>` : ''}
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              ${canToggleDiscussed ? `<button type="button" class="btn btn-sm btn-ghost" onclick="toggleDiscussed('${e.id}')">${e.discussed ? 'Unmark discussed' : 'Mark discussed'}</button>` : ''}
-              ${isConfirming
-                ? `<button type="button" class="btn btn-sm btn-danger" onclick="confirmDelete('${e.id}')">Confirm delete</button>
-                   <button type="button" class="btn btn-sm btn-ghost" onclick="cancelDelete()">Cancel</button>`
-                : `<button type="button" class="btn btn-sm btn-danger-ghost" onclick="requestDelete('${e.id}')">Delete</button>`}
-            </div>
+            ${!isEditing && body ? `<div class="small" style="color:var(--text-secondary); margin-bottom:6px;">${esc(body)}</div>` : ''}
+            ${!isEditing && e.detail ? `<div class="small" style="margin-bottom:8px; color:var(--text);"><strong>Context:</strong> ${esc(e.detail)}</div>` : ''}
+            ${editFormHtml}
+            ${!isEditing ? `
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                ${canToggleDiscussed ? `<button type="button" class="btn btn-sm btn-ghost" onclick="toggleDiscussed('${e.id}')">${e.discussed ? 'Unmark discussed' : 'Mark discussed'}</button>` : ''}
+                ${canEdit ? `<button type="button" class="btn btn-sm btn-ghost" onclick="startInlineEdit('${e.id}')">Edit</button>` : ''}
+                ${isConfirming
+                  ? `<button type="button" class="btn btn-sm btn-danger" onclick="confirmDelete('${e.id}')">Confirm delete</button>
+                     <button type="button" class="btn btn-sm btn-ghost" onclick="cancelDelete()">Cancel</button>`
+                  : `<button type="button" class="btn btn-sm btn-danger-ghost" onclick="requestDelete('${e.id}')">Delete</button>`}
+              </div>` : ''}
           </div>`;
       }).join('');
     }
@@ -3241,14 +3515,19 @@
         }
 
         const copyId = `copy-narr-${g.id}`;
+        const wcId = `wc-${g.id}`;
+        const wc = countWords(narrative);
         return `
           <div class="card">
             <div class="card-header">
               <h3>${esc(g.title)}</h3>
-              <button type="button" class="btn btn-sm" onclick="copyFromElement('${copyId}')">Copy narrative</button>
+              <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                <span class="word-count-badge ${wc >= 100 ? 'good' : ''}" id="${wcId}">${wc} words · CU target: 100+</span>
+                <button type="button" class="btn btn-sm" onclick="copyFromElement('${copyId}')">Copy narrative</button>
+              </div>
             </div>
             <div class="supervision-strip">${strips}</div>
-            <div class="narrative-box" id="${copyId}">${esc(narrative)}</div>
+            <textarea class="narrative-textarea" id="${copyId}" oninput="updateWordCount('${copyId}', '${wcId}', true)">${esc(narrative)}</textarea>
             ${gObs.length ? `
               <details class="benchmark-peek">
                 <summary>View ${gObs.length} supporting dated record(s)</summary>
@@ -3264,19 +3543,25 @@
         const otherNarrative = otherWin.length
           ? otherWin.map(o => `On ${formatShortDate(o.date)} [${OTHER_DOMAIN_LABELS[o.domain] || o.domain} — ${o.consistency}]: ${o.note}`).join('\n')
           : 'No supplemental domain notes logged in this window.';
+        const otherFull = `${otherNarrative}${cohortWin.length ? '\n\nCohort Engagement (Q31):\n' + cohortWin.map(c => `• ${formatShortDate(c.date)}: ${c.note}`).join('\n') : ''}`;
+        const otherWc = countWords(otherFull);
 
         sectionsHtml += `
           <div class="card">
             <div class="card-header">
               <h3>Other Clinical Domains &amp; Cohort Engagement (OASIS Q20–Q31)</h3>
-              <button type="button" class="btn btn-sm" onclick="copyFromElement('copy-narr-other')">Copy comments</button>
+              <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                <span class="word-count-badge" id="wc-other">${otherWc} words</span>
+                <button type="button" class="btn btn-sm" onclick="copyFromElement('copy-narr-other')">Copy comments</button>
+              </div>
             </div>
             ${state.config.setting === 'Telemedicine-Primary' ? '<div class="supervision-strip"><strong>Telemedicine note (Q20 Technical Skills):</strong> Not expected in telemedicine — select <em>Insufficient contact to judge</em> unless observed in person.</div>' : ''}
-            <div class="narrative-box" id="copy-narr-other">${esc(otherNarrative)}${cohortWin.length ? '\n\nCohort Engagement (Q31):\n' + cohortWin.map(c => `• ${formatShortDate(c.date)}: ${c.note}`).join('\n') : ''}</div>
+            <textarea class="narrative-textarea" id="copy-narr-other" oninput="updateWordCount('copy-narr-other', 'wc-other', false)">${esc(otherFull)}</textarea>
           </div>`;
 
         if (awardWin.length) {
           const awardText = awardWin.map(a => `[${a.category} · ${formatShortDate(a.date)}] ${a.note}`).join('\n\n');
+          const awardWc = countWords(awardText);
           sectionsHtml += `
             <div class="card" style="border-color:#e8c672; background:#fffdf7;">
               <div class="card-header">
@@ -3284,10 +3569,13 @@
                   <span class="badge badge-award">Standalone OASIS Q44 Block</span>
                   <h3 style="margin-top:4px;">⭐ Professionalism Excellence Award Nomination</h3>
                 </div>
-                <button type="button" class="btn btn-sm" onclick="copyFromElement('copy-narr-award')">Copy Q44 text</button>
+                <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                  <span class="word-count-badge" id="wc-award">${awardWc} words</span>
+                  <button type="button" class="btn btn-sm" onclick="copyFromElement('copy-narr-award')">Copy Q44 text</button>
+                </div>
               </div>
               <p class="small">Reviewers cannot see your other evaluation boxes—this block stands completely on its own.</p>
-              <div class="narrative-box" id="copy-narr-award">${esc(awardText)}</div>
+              <textarea class="narrative-textarea" id="copy-narr-award" oninput="updateWordCount('copy-narr-award', 'wc-award', false)">${esc(awardText)}</textarea>
             </div>`;
         }
       }
@@ -3417,6 +3705,75 @@
       }
     };
 
+    window.startInlineEdit = function(id) {
+      state.editingEntryId = id;
+      state.confirmDeleteId = null;
+      renderRecentEntries();
+    };
+
+    window.cancelInlineEdit = function() {
+      state.editingEntryId = null;
+      renderRecentEntries();
+    };
+
+    window.saveInlineEdit = async function(id) {
+      const entry = state.entries.find(e => e.id === id);
+      if (!entry) return;
+      const updates = {};
+      if (entry.type === 'observation') {
+        updates.draft = (document.getElementById(`edit-draft-${id}`)?.value || '').trim();
+        updates.detail = (document.getElementById(`edit-detail-${id}`)?.value || '').trim();
+      } else {
+        updates.note = (document.getElementById(`edit-note-${id}`)?.value || '').trim();
+      }
+      try {
+        await patchExistingEntry(id, updates);
+        state.editingEntryId = null;
+        renderRecentEntries();
+      } catch (err) {
+        showToast(`Update failed: ${err.message}`);
+      }
+    };
+
+    window.jumpToRecent = function() {
+      const panel = document.getElementById('recentPanel');
+      if (panel) {
+        panel.open = true;
+        panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    };
+
+    window.updateWordCount = function(elId, badgeId, hasTarget) {
+      const el = document.getElementById(elId);
+      const badge = document.getElementById(badgeId);
+      if (!el || !badge) return;
+      const wc = countWords(el.value);
+      badge.textContent = hasTarget ? `${wc} words · CU target: 100+` : `${wc} words`;
+      if (hasTarget) badge.classList.toggle('good', wc >= 100);
+    };
+
+    window.downloadJsonBackup = function() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        config: { ...state.config },
+        entries: state.entries
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `im-preceptor-backup-${state.config.studentId || 'student'}-${getTodayLocalIso()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON downloaded');
+    };
+
+    window.printReview = function() {
+      window.print();
+    };
+
     window.appendExposureTag = function(tag) {
       const input = document.getElementById('exposureInput');
       const existing = input.value.split(',').map(s => s.trim()).filter(Boolean);
@@ -3424,6 +3781,11 @@
         existing.push(tag);
         input.value = existing.join(', ');
       }
+    };
+
+    window.copyFromElement = function(elId) {
+      const el = document.getElementById(elId);
+      if (el) copyText(el.value !== undefined ? el.value : el.textContent, 'Copied narrative to clipboard');
     };
 
     window.copyFromElement = function(elId) {
@@ -3458,6 +3820,18 @@
 
     // Event Delegation & Boot
     function initEvents() {
+      // Hide static dictation buttons if browser doesn't support SpeechRecognition
+      if (!supportsSpeech()) {
+        document.querySelectorAll('.dictate-btn').forEach(b => { b.style.display = 'none'; });
+      }
+
+      // Delegated Voice Dictation Handler
+      document.addEventListener('click', (e) => {
+        const btn = e.target.closest('.dictate-btn');
+        if (!btn) return;
+        toggleDictation(btn.dataset.dictateFor, btn);
+      });
+
       // Main View Navigation
       document.querySelectorAll('.nav-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -3798,11 +4172,12 @@
 
         const apiUrl = document.getElementById('cfgApiUrl').value.trim();
         const token = document.getElementById('cfgToken').value.trim();
+        state.config.apiUrl = apiUrl;
+        saveConfigLocally();
+
         if (apiUrl && token) {
           await connectCloud(apiUrl, token, 'cloudStatusMsg');
         } else {
-          state.config.apiUrl = apiUrl;
-          try { localStorage.setItem('im_preceptor_api_url', apiUrl); } catch {}
           state.cloudConnected = false;
           state.token = '';
           renderAll();
